@@ -1,0 +1,12 @@
+{
+  "name": "p5-plototyper",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Plototyper: p5.js sketches to pen-plotter G-code in the browser (PWA)",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path wasm/svg2gcode/Cargo.toml && wasm-bindgen --target web --out-dir converter/wasm wasm/svg2gcode/target/wasm32-unknown-unknown/release/svg2gcode_wasm.wasm",
+    "serve": "python3 -m http.server 8765 --bind 127.0.0.1 --directory .."
+  }
+}
