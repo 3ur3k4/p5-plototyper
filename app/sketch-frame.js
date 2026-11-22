@@ -26,29 +26,45 @@ export function sketchUrl(name, { width, height, layoutOrientation, seed }) {
 export class SketchFrame {
   /**
    * @param {HTMLIFrameElement} frame
-   * @param {{ onReady?: (info: object) => void, onSketchError?: (message: string) => void }} [handlers]
+   * @param {{ onReady?: (info: object) => void, onSketchError?: (message: string) => void, onLayout?: () => void }} [handlers]
    */
-  constructor(frame, { onReady, onSketchError } = {}) {
+  constructor(frame, { onReady, onSketchError, onLayout } = {}) {
     this.frame = frame;
     this.pending = new Map();
     this.nextId = 1;
     this.onReady = onReady ?? (() => {});
     this.onSketchError = onSketchError ?? (() => {});
+    // キャンバスの大きさが決まった（かもしれない）ときに呼ぶ。表示の倍率を合わせ直すため
+    this.onLayout = onLayout ?? (() => {});
     window.addEventListener('message', (event) => this.#receive(event));
     frame.addEventListener('load', () => this.#styleFrame());
-    window.addEventListener('resize', () => this.fit());
   }
 
   load(url) {
     this.frame.src = url;
   }
 
-  /** キャンバスを枠に収める（表示だけ。スケッチには触らない） */
-  fit() {
-    const canvas = this.frame.contentDocument?.querySelector('canvas');
-    if (!canvas?.offsetWidth || !canvas.offsetHeight) return;
-    const s = Math.min(this.frame.clientWidth / canvas.offsetWidth, this.frame.clientHeight / canvas.offsetHeight);
-    canvas.style.transform = `scale(${s})`;
+  /** スケッチのキャンバス（無ければ null） */
+  canvas() {
+    return this.frame.contentDocument?.querySelector('canvas') ?? null;
+  }
+
+  /** キャンバスの CSS 上の大きさ（p5 の width / height）。transform の影響は受けない */
+  canvasSize() {
+    const canvas = this.canvas();
+    if (!canvas?.offsetWidth || !canvas.offsetHeight) return null;
+    return { width: canvas.offsetWidth, height: canvas.offsetHeight };
+  }
+
+  /** 表示する領域の大きさ */
+  viewSize() {
+    return { width: this.frame.clientWidth, height: this.frame.clientHeight };
+  }
+
+  /** 表示だけを拡大縮小・回転する（スケッチには触らない） */
+  show({ scale, rotate }) {
+    const canvas = this.canvas();
+    if (canvas) canvas.style.transform = `scale(${scale})${rotate ? ' rotate(90deg)' : ''}`;
   }
 
   /**
@@ -75,9 +91,13 @@ export class SketchFrame {
     const doc = this.frame.contentDocument;
     if (!doc?.head) return;
     const style = doc.createElement('style');
-    style.textContent = 'html,body{margin:0;overflow:hidden;background:#fff} canvas{transform-origin:0 0}';
+    // 前身と同じく、キャンバスを中央に置き、中心を軸に拡大縮小・回転する
+    style.textContent =
+      'html,body{margin:0;overflow:hidden;background:transparent}' +
+      'body{display:flex;align-items:center;justify-content:center;height:100vh}' +
+      'canvas{transform-origin:center center;flex:none;background:#fff}';
     doc.head.append(style);
-    this.fit();
+    this.onLayout();
   }
 
   #receive(event) {
@@ -86,7 +106,7 @@ export class SketchFrame {
     switch (msg?.type) {
       case MSG.ready:
         this.onReady(msg.info);
-        setTimeout(() => this.fit(), 0);
+        setTimeout(() => this.onLayout(), 0);
         break;
       case MSG.sketchError:
         this.onSketchError(msg.message);

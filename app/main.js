@@ -1,10 +1,12 @@
-// 検証用の最小ページの配線: フォルダを選ぶ → スケッチを iframe で動かす → SVG を取り出す → G-code にする
+// 画面の配線: フォルダを選ぶ → 用紙を決めてスケッチを iframe で動かす → SVG を取り出す → G-code にする
 
 import { getHandle, setHandle, getConfig, setConfig } from '../shared/handle-store.js';
 import { listSketchNames, readPermission } from '../shared/folder.js';
 import { DEFAULT_READ_MODE, newSeed } from '../shared/protocol.js';
 import { startServiceWorker, answerRelayRequests } from './service-worker.js';
 import { SketchFrame, sketchUrl } from './sketch-frame.js';
+import { PageForm } from './page-form.js';
+import { ViewControl } from './view-control.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,17 +72,21 @@ $('readMode').addEventListener('change', async (e) => {
 const sketch = new SketchFrame($('frame'), {
   onReady: (info) => log('sketch ready:', info),
   onSketchError: (message) => log('sketch error:', message),
+  onLayout: () => view.fit(),
 });
+
+const page = new PageForm($('page'), { getConfig, setConfig }, {
+  onOrientation: () => view.fit(),
+  onSize: () => log('page =', page.value()),
+});
+
+const view = new ViewControl(sketch, { slider: $('zoom'), value: $('zoomValue'), fit: $('fit') }, () => page.value().paperOrientation);
 
 async function loadSketch(name) {
   if (!name) return;
   state.sketchName = name;
-  const url = sketchUrl(name, {
-    width: $('width').value,
-    height: $('height').value,
-    layoutOrientation: $('layout').value,
-    seed: state.seed,
-  });
+  const { width, height, layoutOrientation } = page.value();
+  const url = sketchUrl(name, { width, height, layoutOrientation, seed: state.seed });
   const head = await fetch(url, { method: 'HEAD' });
   const header = (k) => head.headers.get(`X-Plototyper-${k}`);
   log(`load ${url} → ${head.status} source=${header('Source')} bridge=${header('Bridge')}`);
@@ -88,6 +94,7 @@ async function loadSketch(name) {
   sketch.load(url);
 }
 
+$('sketches').addEventListener('change', (e) => loadSketch(e.target.value));
 $('load').addEventListener('click', () => loadSketch($('sketches').value));
 
 // --- 乱数のシード ---
@@ -180,6 +187,7 @@ answerRelayRequests(async () => state.root ?? (await getHandle()) ?? null);
     log('service worker ready, scope =', reg.scope);
     $('readMode').value = (await getConfig('readMode')) ?? DEFAULT_READ_MODE;
     await useSeed((await getConfig('seed')) ?? newSeed());
+    log('page =', await page.restore());
     state.root = (await getHandle()) ?? null;
     const permission = await showPermission();
     if (state.root) log(`restored folder handle "${state.root.name}" from IndexedDB, permission = ${permission}`);

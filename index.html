@@ -10,41 +10,62 @@
       body { margin: 0; display: grid; grid-template-columns: 340px 1fr 1fr; height: 100vh; }
       aside { padding: 12px; overflow: auto; border-right: 1px solid #8884; display: flex; flex-direction: column; gap: 10px; }
       fieldset { border: 1px solid #8884; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
       input[type='number'] { width: 6em; }
       #seed { width: 8em; }
+      #zoom { flex: 1; }
       select[size] { width: 100%; }
-      #log { flex: 1; min-height: 160px; margin: 0; font: 11px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow: auto; background: #8881; padding: 6px; }
-      iframe, .preview { width: 100%; height: 100vh; border: 0; background: #fff; }
-      .preview { object-fit: contain; border-left: 1px solid #8884; }
+      details { border: 1px solid #8884; border-radius: 6px; padding: 4px 8px; }
+      details > * + * { display: block; margin-top: 6px; }
+      summary { cursor: pointer; }
+      #log { min-height: 160px; max-height: 40vh; margin: 0; font: 11px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow: auto; background: #8881; padding: 6px; }
+      iframe, .preview { width: 100%; height: 100vh; border: 0; background: #8882; display: block; }
+      .preview { object-fit: contain; border-left: 1px solid #8884; background: #fff; }
     </style>
   </head>
   <body>
     <aside>
-      <strong>Plototyper（検証版）</strong>
+      <strong>Plototyper</strong>
       <fieldset>
         <legend>スケッチフォルダ</legend>
         <button id="pick">フォルダを選ぶ</button>
         <button id="grant" hidden>読み取りを許可する</button>
         <div id="folder"></div>
-        <label>SW の読み方
-          <select id="readMode">
-            <option value="auto">auto（direct → relay）</option>
-            <option value="direct">direct のみ</option>
-            <option value="relay">relay のみ</option>
-          </select>
-        </label>
       </fieldset>
       <fieldset>
         <legend>スケッチ</legend>
-        <select id="sketches" size="8"></select>
-        <label>width <input id="width" type="number" value="1654" /></label>
-        <label>height <input id="height" type="number" value="2339" /></label>
-        <label>layout
-          <select id="layout"><option>portrait</option><option>landscape</option></select>
-        </label>
+        <select id="sketches" size="8" title="選ぶと読み込みます"></select>
         <label>seed <input id="seed" type="number" min="0" max="4294967295" step="1" /></label>
         <button id="reseed">別のシード</button>
-        <button id="load">読み込む</button>
+        <button id="load">読み込み直す</button>
+      </fieldset>
+      <fieldset id="page">
+        <legend>用紙</legend>
+        <div class="row">
+          <label>サイズ <select name="paper"></select></label>
+          <label>DPI <input name="dpi" type="number" min="1" step="1" value="200" /></label>
+        </div>
+        <div class="row">
+          用紙の向き
+          <label><input type="radio" name="paperOrientation" value="portrait" checked /> 縦</label>
+          <label><input type="radio" name="paperOrientation" value="landscape" /> 横</label>
+        </div>
+        <div class="row">
+          レイアウトの向き
+          <label><input type="radio" name="layoutOrientation" value="portrait" checked /> 縦</label>
+          <label><input type="radio" name="layoutOrientation" value="landscape" /> 横</label>
+        </div>
+        <div class="row">
+          <label>W <input name="width" type="number" min="1" step="1" value="1654" /></label>
+          <label>H <input name="height" type="number" min="1" step="1" value="2339" /> px</label>
+        </div>
+        <small>サイズを変えたら「読み込み直す」で反映します。</small>
+      </fieldset>
+      <fieldset>
+        <legend>表示</legend>
+        <button id="fit">FIT</button>
+        <input id="zoom" type="range" min="1" max="200" value="100" aria-label="ズーム" />
+        <span id="zoomValue">100%</span>
       </fieldset>
       <fieldset>
         <legend>書き出し</legend>
@@ -52,9 +73,19 @@
         <button id="convert" disabled>G-code にする</button>
         <a id="downloadSvg" download hidden>SVG</a>
         <a id="downloadGcode" download hidden>G-code</a>
-        <label><input id="noShim" type="checkbox" /> instance shim を切る（検証用）</label>
       </fieldset>
-      <pre id="log"></pre>
+      <details id="developer">
+        <summary>開発者向け</summary>
+        <label>SW の読み方
+          <select id="readMode">
+            <option value="auto">auto（direct → relay）</option>
+            <option value="direct">direct のみ</option>
+            <option value="relay">relay のみ</option>
+          </select>
+        </label>
+        <label><input id="noShim" type="checkbox" /> instance shim を切る（検証用）</label>
+        <pre id="log"></pre>
+      </details>
     </aside>
     <iframe id="frame" title="sketch"></iframe>
     <img id="preview" class="preview" alt="" />
