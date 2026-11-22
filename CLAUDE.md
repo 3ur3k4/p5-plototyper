@@ -1,44 +1,62 @@
 # CLAUDE.md
 
-Plototyper: p5.js のスケッチを、少ない工程でペンプロッタ用の G-code にする PWA。GitHub Pages のサブパス（`https://3ur3k4.github.io/p5-plototyper/`）で配信する。構成・ビルド手順・検証で分かったことは README.md、p5.plotSvg と svg2gcode のノウハウは `docs/` を読む。
+このファイルは、このリポジトリで作業する AI のコーディングエージェント（Claude Code）と開発者に向けて、作業するときに守る規則と判断の基準をまとめたものです。
 
-## コマンド
+Plototyper は、p5.js のスケッチをペンプロッタ用の G-code に変換するブラウザアプリ（PWA）です。GitHub Pages のサブパス（`https://3ur3k4.github.io/p5-plototyper/`）で公開する予定です。全体の構成、ビルドの手順、これまでの検証でわかったことは README.md に、p5.plotSvg と svg2gcode の使い方のノウハウは `docs/` にあります。作業を始める前に読んでください。
+
+## よく使うコマンド
 
 ```sh
-npm test            # Node のテスト（fixtures を WASM で変換し、CLI の出力と比べる）
-npm run serve       # 親ディレクトリを配信 → http://127.0.0.1:8765/p5-plototyper/
-npm run build:wasm  # wasm/svg2gcode をビルドして converter/wasm/ に出す
+npm test            # Node でテストを実行する（fixtures の SVG を WebAssembly 版で変換し、CLI の出力と比べる）
+npm run serve       # 親フォルダを配信する → http://127.0.0.1:8765/p5-plototyper/
+npm run build:wasm  # wasm/svg2gcode をビルドし、converter/wasm/ に出力する
 ```
 
 ## 設計の原則（SOLID・DRY）
 
-- **単一責任（S）**: 1 つのモジュール・関数は 1 つの理由でだけ変わるようにする。例: フォルダを読む（`shared/folder.js`）、保存する（`shared/handle-store.js`）、配信する（`sw.js`）、記録する（`bridge/`）、変換する（`converter/`）を混ぜない。
-- **開放閉鎖（O）**: 種類が増えそうなところは、分岐を書き足すのではなく表や戦略の追加で広げる。例: SW の読み方（direct / relay）は reader の並び、Content-Type は表、plotSvg の版の違いは API を返す関数 1 か所に閉じ込める。
-- **リスコフの置換（L）**: 同じ役割の実装は同じ形で差し替えられるようにする。例: どの reader も `(segments) → { body, lastModified }` を返し、見つからないときは同じ `NotFoundError` を投げる。
-- **インターフェース分離（I）**: 使う側が要る分だけを渡す。例: `converter/convert.js` は WASM モジュール全体ではなく `convert` を持つものだけを受ける。
-- **依存性逆転（D）**: 中身は外から受け取る。例: 変換の純関数は WASM を引数で受け、Node でもブラウザでも同じ関数をテストできるようにする。
-- **DRY**: 同じ知識（DB の名前と形、パスの解き方、設定の読み替え）は 1 か所に置き、SW とページの両方から import する。コピーで済ませない。ただし偶然似ているだけのコードは無理にまとめない。
-- 原則は道具。小さな検証用コードに抽象を重ねすぎない。迷ったら読みやすい方を選ぶ。
+コードは SOLID と DRY を意識して書いてください。このリポジトリでは、それぞれ次のように当てはめます。
+
+- **単一責任の原則（S）**：1 つのモジュールや関数が変わる理由は、1 つだけにします。たとえば、フォルダを読む処理（`shared/folder.js`）、保存する処理（`shared/handle-store.js`）、配信する処理（`sw.js`）、記録する処理（`bridge/`）、変換する処理（`converter/`）を混ぜないようにします。
+- **開放閉鎖の原則（O）**：種類が増えそうなところは、分岐を書き足すのではなく、表や戦略を追加することで広げられるようにします。たとえば、Service Worker の読み方（direct / relay）は reader の並びで、Content-Type は表で、p5.plotSvg の版の違いは関数名の表で表しています。
+- **リスコフの置換原則（L）**：同じ役割の実装は、同じ形で差し替えられるようにします。たとえば、どの reader も `(segments) → { body, lastModified }` を返し、ファイルが無いときは同じ `NotFoundError` を投げます。
+- **インターフェース分離の原則（I）**：使う側には、必要な分だけを渡します。たとえば、`converter/convert.js` は WebAssembly のモジュール全体ではなく、`convert` を持つオブジェクトだけを受け取ります。
+- **依存性逆転の原則（D）**：処理の中身は外から受け取ります。たとえば、変換の関数は WebAssembly のモジュールを引数で受け取るので、Node でもブラウザでも同じ関数をテストできます。
+- **DRY**：同じ知識（DB の名前と形、パスの解き方、設定の読み替えなど）は 1 か所に置き、Service Worker とページの両方から import します。コピーして済ませないでください。ただし、たまたま似ているだけのコードは、無理にまとめなくてかまいません。
+
+原則は、読みやすく変更しやすいコードにするための道具です。小さな検証用のコードに抽象を重ねすぎないようにしてください。迷ったときは、読みやすい方を選んでください。
 
 ## 守ること
 
-- **ユーザーのスケッチを変更しない。** スケッチ側の都合は Service Worker とブリッジ（`bridge/sketch-bridge.js`）で吸収する。
-- **出力が変わる設定（origin・tolerance・dpi・feedrate・Tool On/Off）を勝手に変えない。** いまは前身の `fixtures/svg2gcode_settings.json` の値をそのまま使う。CLI との差を消すために設定を変えない。差は理由を調べて報告する。
-- **パスと Service Worker の scope はすべて相対にする**（`./sw.js`、scope `./`）。`/` から始まる絶対パスを書かない。リポジトリを改名しても動くように。
-- **機械の設定を特定の機械に依存させない。**
-- `converter/` は純関数で書き、DOM に依存させない（Node でそのままテストできるように）。
-- WASM の成果物（`converter/wasm/`）はコミットする。Rust のソースを変えたら `npm run build:wasm` で作り直し、成果物も同じコミットに入れる。wasm-bindgen-cli は Cargo.lock の wasm-bindgen と同じ版にする（いまは 0.2.129 に固定）。
-- `svg2gcode` は crates.io の `=0.3.4` に固定する。npm の svg2gcode-wasm は使わない。
-- `libraries/` は前身と同じ中身の p5.js 1.11.5 と p5.plotSvg 0.1.6。スケッチが `../../libraries/` で読むので、版を上げるときは既存スケッチで確かめてから。
-- 前身のリポジトリ（3ur3k4/p5js-sketch-browser）は読むだけ。手を入れず、push もしない。
+- **ユーザーのスケッチを変更しないでください。** スケッチの側の事情は、Service Worker とブリッジ（`bridge/sketch-bridge.js`）で吸収します。
+- **出力が変わる設定（origin、tolerance、dpi、feedrate、Tool On / Off）を、自分の判断で変えないでください。** いまは、前身のアプリの設定ファイル（`fixtures/svg2gcode_settings.json`）の値をそのまま使っています。CLI の出力との差をなくすために設定を変えることもしないでください。差が出たら、理由を調べて報告してください。
+- **パスと Service Worker の scope は、すべて相対パスで書いてください**（`./sw.js`、scope は `./`）。`/` から始まるパスは使いません。リポジトリの名前を変えても動くようにするためです。
+- **プロッタの設定を、特定の機械に合わせた値に固定しないでください。**
+- `converter/` の関数は純関数として書き、DOM に依存させないでください。Node でそのままテストできるようにするためです。
+- WebAssembly の生成物（`converter/wasm/`）はコミットします。Rust のコードを変えたら `npm run build:wasm` でビルドし直し、生成物も同じコミットに入れてください。wasm-bindgen-cli は、Cargo.lock に書かれた wasm-bindgen と同じ版を使います（いまは 0.2.129 に固定しています）。
+- svg2gcode は、crates.io で公開されている `=0.3.4` に固定しています。npm の svg2gcode-wasm は使いません。
+- `libraries/` には、前身のアプリと同じ p5.js 1.11.5 と p5.plotSvg 0.1.6 を置いています。スケッチが `../../libraries/` から読み込むためです。版を上げるときは、既存のスケッチで動くことを確かめてからにしてください。
+- 前身のアプリのリポジトリ（3ur3k4/p5js-sketch-browser）は、読むだけにしてください。変更も push もしません。
 
-## まだやらないこと
+## まだ手をつけないこと
 
-SVG の後処理（枠で切る・点の置換・用紙への配置）、前身の UI の移植、Pages への配備。始めるときはユーザーに確かめる。
+次の作業は、まだ始めません。始めるときは、先にユーザーに確認してください。
 
-## コミット
+- SVG の後処理（作品の枠で線を切る、点を置き換える、用紙の上に配置する）
+- 前身のアプリの画面の移植
+- GitHub Pages への配備
 
-[Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。
+## 文書の書き方
+
+README、`docs/`、このファイル、画面の説明文など、人が読む文章は次のように書いてください。
+
+- **ですます調で書きます。** 体言止めや「〜する。」で終わるメモ書きの形にしないでください。表のセルや箇条書きの短い項目でも、説明の文はですます調にします。
+- **誰に向けて、何のために書く文書なのかを決めてから書きます。** 文書の冒頭で、読者と目的がわかるようにしてください。読者が複数いる場合は、どこを読めばよいかを案内します。
+- **自然な日本語で書きます。** 内輪でしか通じない言葉や、作業の経緯を知らないとわからない言い方は避け、何が起きるのか、なぜそうするのかが伝わる文にしてください。英語の直訳のような言い回しや、助詞を省いた詰め込んだ書き方もしないでください。
+- コードの中のコメントは、短いメモの形でもかまいません。コミットメッセージは、次の節の規則に従います。
+
+## コミットの書き方
+
+コミットメッセージは [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従って書きます。
 
 ```
 <type>(<scope>): <summary>
@@ -48,10 +66,10 @@ SVG の後処理（枠で切る・点の置換・用紙への配置）、前身�
 <footer>
 ```
 
-- type: `feat` / `fix` / `perf` / `refactor` / `test` / `docs` / `build` / `ci` / `chore` / `style` / `revert`
-- scope（任意）: `converter` / `wasm` / `sw` / `bridge` / `app` / `fixtures` / `verify` / `deps`
-- summary は英語・命令形・小文字始まり・末尾にピリオドを付けない。72 文字以内。
-- body は必要なときだけ書く。「なぜ」を書く（日本語でもよい）。
-- 互換性を壊す変更は `!` を付け（例 `feat(bridge)!: …`）、footer に `BREAKING CHANGE: …` を書く。
-- 1 コミット 1 つの目的。WASM の生成物は、それを生んだ Rust の変更と同じコミットに入れる。
-- コミットや push はユーザーに頼まれたときだけ行う。
+- type は `feat`、`fix`、`perf`、`refactor`、`test`、`docs`、`build`、`ci`、`chore`、`style`、`revert` から選びます。
+- scope は省略できます。使うときは `converter`、`wasm`、`sw`、`bridge`、`app`、`fixtures`、`verify`、`deps` から選びます。
+- summary は英語で書きます。命令形で、小文字から始め、末尾にピリオドを付けず、72 文字以内に収めます。
+- body は必要なときだけ書き、変更の理由を説明します。日本語で書いてもかまいません。
+- 互換性を壊す変更には、type の後に `!` を付け（例：`feat(bridge)!: …`）、footer に `BREAKING CHANGE: …` を書きます。
+- 1 つのコミットには、1 つの目的の変更だけを入れます。WebAssembly の生成物は、それを生んだ Rust の変更と同じコミットに入れます。
+- コミットと push は、ユーザーに頼まれたときだけ行います。
