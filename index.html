@@ -15,6 +15,13 @@
       #seed { width: 8em; }
       #zoom { flex: 1; }
       select[size] { width: 100%; }
+      .fields { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+      .field { display: grid; grid-template-columns: 9em 1fr; gap: 2px 6px; align-items: center; width: 100%; }
+      .field textarea, .field input { font: 12px ui-monospace, monospace; width: 100%; box-sizing: border-box; }
+      .field .error { grid-column: 2; }
+      .error { color: #d33; white-space: pre-wrap; word-break: break-word; }
+      [aria-invalid='true'] { outline: 2px solid #d33; }
+      #profile select { width: 100%; }
       details { border: 1px solid #8884; border-radius: 6px; padding: 4px 8px; }
       details > * + * { display: block; margin-top: 6px; }
       summary { cursor: pointer; }
@@ -73,6 +80,25 @@
         <button id="convert" disabled>G-code にする</button>
         <a id="downloadSvg" download hidden>SVG</a>
         <a id="downloadGcode" download hidden>G-code</a>
+      </fieldset>
+      <fieldset id="profile">
+        <legend>プロッタの設定</legend>
+        <select name="profile" aria-label="プロファイル"></select>
+        <label class="field">名前 <input name="name" type="text" /></label>
+        <div data-fields class="fields"></div>
+        <small data-builtin-note hidden>このプロファイルは前身のアプリと同じ値で、変更できません。「複製」すると編集できます。</small>
+        <div class="row">
+          <button data-action="save">保存</button>
+          <button data-action="duplicate">複製</button>
+          <button data-action="remove">削除</button>
+        </div>
+        <div class="row">
+          <button data-action="export">JSON に書き出す</button>
+          <button data-action="import">JSON を読み込む</button>
+          <input name="importFile" type="file" accept=".json,application/json" hidden />
+        </div>
+        <small class="error" data-error-for="" hidden></small>
+        <small data-status></small>
       </fieldset>
       <details id="developer">
         <summary>開発者向け</summary>

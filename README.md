@@ -15,12 +15,12 @@ Plototyper は、p5.js で描いたスケッチを、ペンプロッタで描け
 - 用紙のサイズと DPI から、キャンバスの大きさ（px）を決められます。表示の拡大・縮小もできます。
 - 画面に描かれている絵を、[p5.plotSvg](https://github.com/golanlevin/p5.plotSvg) を使って SVG として取り出せます。
 - 取り出した SVG を、[svg2gcode](https://github.com/sameer/svg2gcode) を WebAssembly にしたもので G-code に変換できます。変換結果は svg2gcode のコマンドライン版（CLI）と一致することを確かめています。
+- ペンの上げ下げの G-code や速度などのプロッタの設定を、名前を付けて複数保存し、切り替えて使えます。設定は svg2gcode の CLI と同じ形式の JSON で書き出したり読み込んだりできます。
 
 今後、次の機能を加える予定です。
 
-- SVG と PNG での書き出し
+- PNG での書き出し
 - SVG の後処理（作品の枠で線を切る、点を描ける形に直す、用紙の上に配置する）
-- プロッタの設定（ペンの上げ下げの G-code、速度など）の編集
 - GitHub Pages（`https://3ur3k4.github.io/p5-plototyper/`）での公開
 
 ## 動作環境
@@ -38,11 +38,10 @@ Google Chrome や Microsoft Edge などの、Chromium 系のブラウザが必�
 3. 「フォルダを選ぶ」を押し、スケッチが入っているフォルダ（各スケッチのフォルダが並んでいるフォルダ）を選びます。
 4. 一覧からスケッチを選ぶと、中央にスケッチが表示されます。乱数を使うスケッチの絵は、「seed」の欄の値（シード）で決まります。「別のシード」を押すと、別の絵になります。
 5. 「SVG を取り出す」を押すと、右側に SVG が表示されます。「SVG」のリンクから保存できます。
-6. 「G-code にする」を押すと G-code に変換され、「G-code」のリンクから保存できます。
+6. 「G-code にする」を押すと、「プロッタの設定」で選んでいる設定で G-code に変換されます。「G-code」のリンクから保存できます。
 
 保存するファイルの名前は `<スケッチ名>_seed<シード>.svg`（G-code は `.gcode`）です。同じシードを入れれば、あとから同じ絵を描き直せます。
 
-G-code の設定は、いまは固定です。前身のアプリの設定ファイル（`fixtures/svg2gcode_settings.json`）と同じ値を使います。
 
 ### 用紙と表示の設定
 
@@ -61,6 +60,34 @@ G-code の設定は、いまは固定です。前身のアプリの設定ファ�
 「表示」の欄の **FIT** を押すと、スケッチを表示の枠いっぱいに収めます。スライダーで拡大・縮小することもできます。ウィンドウの大きさを変えると、自動で枠に収め直します。
 
 用紙の情報は、いまは画面の表示とキャンバスの大きさにだけ使っています。SVG や G-code の中で用紙の上に配置する処理は、まだありません。
+
+### プロッタの設定
+
+「プロッタの設定」の欄では、G-code に変換するときの設定を、プロファイルとして名前を付けて持てます。G-code は、選んでいるプロファイルの保存されている値で作ります。
+
+| 欄 | 意味 |
+| --- | --- |
+| Tool On | ペンを下ろす（描き始める）ときの G-code です。複数行を書けます |
+| Tool Off | ペンを上げる（描き終える）ときの G-code です |
+| feedrate | 線を描くときの速さ（mm/分）です |
+| tolerance | 曲線を短い直線に分けるときの許容誤差（mm）です |
+| dpi | SVG の px を mm に直すときの解像度です |
+| origin X / Y | 絵を原点に合わせて動かすときの位置（mm）です。空にした軸は動かしません |
+
+- 最初から入っているのは「p5js-sketch-browser と同じ」だけです。前身のアプリの設定ファイル（`fixtures/svg2gcode_settings.json`）と同じ値で、変更も削除もできません。特定のプロッタに合わせた設定は用意していません。
+- 自分のプロッタに合わせるときは、「複製」で写しを作り、名前と値を変えて「保存」します。保存したプロファイルは、ブラウザの中（IndexedDB）に残ります。
+- 「削除」は、続けて 2 回押すと削除します。
+- 保存の前に、値が読めるかを確かめます。Tool On と Tool Off は、変換器が G-code として読めない書き方（たとえば、閉じていない `(`）だと変換に失敗するので、どの欄の何文字目が読めないかを欄の下に表示します。
+
+**JSON の書き出しと読み込み**
+
+「JSON に書き出す」で、選んでいるプロファイルを svg2gcode の CLI の設定ファイル（`version` が `"V5"` の形式）として保存します。このファイルは、CLI の `--settings` にそのまま渡せます。
+
+```sh
+svg2gcode --settings "p5js-sketch-browser と同じ.json" drawing.svg -o drawing.gcode
+```
+
+「JSON を読み込む」では、CLI の `--export` で書き出した設定ファイルも読み込めます。ただし、円弧補間（`circular_interpolation`）を有効にした設定と、プログラムの最初と最後に付ける G-code（`begin_sequence`、`end_sequence`）を指定した設定には、まだ対応していないので読み込めません。
 
 ### ブラウザを開き直したとき
 
@@ -116,7 +143,7 @@ npm run build:wasm  # 変換器（WebAssembly）をビルドし直す
 | `shared/` | ページと Service Worker の両方で使うコードと、DOM に依存しない計算です（IndexedDB、フォルダの読み取り、Content-Type、メッセージの名前、用紙の計算） |
 | `bridge/sketch-bridge.js` | スケッチの HTML に差し込むスクリプトです。ページからの合図で SVG を記録して返します |
 | `libraries/` | スケッチが読み込む p5.js と p5.plotSvg です。前身のアプリからそのまま持ってきました |
-| `converter/` | SVG を G-code に変換する関数です。`converter/wasm/` はビルドで生成したファイルです |
+| `converter/` | SVG を G-code に変換する関数と、プロッタの設定（プロファイル）を CLI の設定ファイルと読み替える関数です。`converter/wasm/` はビルドで生成したファイルです |
 | `wasm/svg2gcode/` | svg2gcode を WebAssembly にするための Rust のコードです |
 | `fixtures/` | テストに使う SVG と、それを svg2gcode の CLI で変換した G-code、その設定ファイルです。`paper-sizes.json` は、前身のアプリの計算で求めたキャンバスの大きさの表です |
 | `test/` | Node のテストです |
@@ -191,7 +218,7 @@ const gcode = converter.convert(svg, options);   // X / Y / Z / F の値を小�
 const raw = converter.convertRaw(svg, options);  // 丸める前の G-code
 ```
 
-`options` は次の形のオブジェクトです。svg2gcode の CLI の設定ファイルを読み込んだものは、`optionsFromCliSettings()` でこの形に変えられます。
+`options` は次の形のオブジェクトです。svg2gcode の CLI の設定ファイルを読み込んだものは、`optionsFromCliSettings()` でこの形に変えられます。プロファイルと CLI の設定ファイルとの読み替えは、`converter/profile.js` にまとめています。
 
 ```js
 { tool_on: 'G0 Z10', tool_off: 'G0 Z0', feedrate: 6000, tolerance: 0.002, dpi: 200, origin: { x: 0, y: 0 } }
@@ -200,6 +227,7 @@ const raw = converter.convertRaw(svg, options);  // 丸める前の G-code
 - `origin.x` と `origin.y` には、数値を入れるか、何も入れないでおくことができます。何も入れなかった軸は、原点に合わせて動かしません。
 - 変換に失敗すると、例外を投げます。メッセージの先頭（`options:`、`tool_on:`、`tool_off:`、`svg:`、`format:`）を見ると、どの入力に問題があったかがわかります。
 - 円弧補間（G2 / G3）は使いません。プログラムの最初と最後に付ける G-code はありません。どちらも前身のアプリの設定と同じです。
+- `converter.findOptionErrors(options)` は、`options` で小さな SVG を変換してみて、問題があれば `{ field, message }` の配列を返します。`field` は `tool_on`、`tool_off`、または `null`（どの欄か特定できないとき）です。
 - 丸めるのは G-code の命令の数値だけで、コメント（`;` 以降と `( … )`）の中は変えません。
 
 ### CLI と同じ結果になることの確認
@@ -208,6 +236,8 @@ const raw = converter.convertRaw(svg, options);  // 丸める前の G-code
 
 - 小数 4 桁に丸めると、3 枚ともすべての行が一致します。
 - 丸める前の値では、円（`<circle>`）と円弧（`A` コマンド）を含む行だけ、最後の桁がわずかに違います（最大 2.8 × 10⁻¹⁴ mm）。三角関数の計算方法が違うためです。WebAssembly 版は Rust の数学ライブラリ（libm）で計算し、macOS 向けの CLI は macOS の数学ライブラリで計算します。同じ Rust のコードを macOS 向けにビルドすると、CLI とすべての行が一致しました。そのため、svg2gcode の版の違い（CLI の中身は 0.3.3、こちらは 0.3.4）による差ではありません。
+
+「p5js-sketch-browser と同じ」プロファイルで変換した結果も、このテストで同じように比べています。また、画面から書き出した JSON を CLI の `--settings` に渡して変換した G-code が、画面で変換した G-code と一致することも確かめました（小数 4 桁に丸めた値で比較）。
 
 なお、この 3 枚では、origin を `[0, 0]` にしたときと、何も指定しないときとで、まったく同じ G-code になりました。余白は詰められずに残ります。
 

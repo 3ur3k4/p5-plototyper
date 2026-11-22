@@ -7,6 +7,8 @@ import { startServiceWorker, answerRelayRequests } from './service-worker.js';
 import { SketchFrame, sketchUrl } from './sketch-frame.js';
 import { PageForm } from './page-form.js';
 import { ViewControl } from './view-control.js';
+import { ProfileStore } from './profile-store.js';
+import { ProfilePanel } from './profile-panel.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -151,23 +153,23 @@ $('capture').addEventListener('click', async () => {
   }
 });
 
-// G-code は前身の svg2gcode_settings.json の値をそのまま使う
-let converterReady = null;
-function loadConverterWithSettings() {
-  converterReady ??= Promise.all([
-    import('../converter/index.js'),
-    fetch('./fixtures/svg2gcode_settings.json').then((r) => r.json()),
-  ]).then(async ([{ loadConverter, optionsFromCliSettings }, settings]) => ({
-    converter: await loadConverter(),
-    options: optionsFromCliSettings(settings),
-  }));
-  return converterReady;
-}
+// 変換器（WASM）は使うときに読み込む
+const loadConverter = () => import('../converter/index.js').then((m) => m.loadConverter());
+
+// --- プロッタの設定 ---
+
+const profiles = new ProfileStore({ getConfig, setConfig });
+const profilePanel = new ProfilePanel($('profile'), profiles, {
+  findOptionErrors: async (options) => (await loadConverter()).findOptionErrors(options),
+  log,
+});
 
 $('convert').addEventListener('click', async () => {
   if (!state.svg) return;
   try {
-    const { converter, options } = await loadConverterWithSettings();
+    const converter = await loadConverter();
+    const options = profilePanel.options();
+    log('profile:', profiles.selected().name);
     const t0 = performance.now();
     const gcode = converter.convert(state.svg, options);
     log(`gcode: ${gcode.split('\n').length} lines, ${gcode.length} bytes, ${(performance.now() - t0).toFixed(0)} ms`);
@@ -188,6 +190,8 @@ answerRelayRequests(async () => state.root ?? (await getHandle()) ?? null);
     $('readMode').value = (await getConfig('readMode')) ?? DEFAULT_READ_MODE;
     await useSeed((await getConfig('seed')) ?? newSeed());
     log('page =', await page.restore());
+    await profiles.load();
+    profilePanel.render();
     state.root = (await getHandle()) ?? null;
     const permission = await showPermission();
     if (state.root) log(`restored folder handle "${state.root.name}" from IndexedDB, permission = ${permission}`);

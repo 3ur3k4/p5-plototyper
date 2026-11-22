@@ -2,10 +2,13 @@
 
 import init, * as wasm from './wasm/svg2gcode_wasm.js';
 import { svgToGcode } from './convert.js';
+import { findOptionErrors } from './validate.js';
 
 export { svgToGcode } from './convert.js';
 export { roundGcode, roundNumber } from './format.js';
 export { optionsFromCliSettings } from './settings.js';
+export * from './profile.js';
+export { describeSnippetError } from './validate.js';
 
 let ready = null;
 
@@ -17,6 +20,7 @@ export function loadConverter(input) {
   ready ??= init(input === undefined ? undefined : { module_or_path: input }).then(() => ({
     convert: (svg, options, post) => svgToGcode(wasm, svg, options, post),
     convertRaw: (svg, options) => wasm.convert(svg, options),
+    findOptionErrors: (options) => findOptionErrors(wasm, options),
   }));
   return ready;
 }
