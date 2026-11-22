@@ -1,6 +1,8 @@
 // スケッチを動かす iframe と、その中のブリッジとのやりとり。
 // メッセージの形は bridge/sketch-bridge.js の先頭のコメントを参照。
 
+import { SEED_PARAM } from '../shared/protocol.js';
+
 const MSG = {
   capture: 'plototyper:capture',
   ready: 'plototyper:ready',
@@ -11,9 +13,13 @@ const MSG = {
 
 const CAPTURE_TIMEOUT_MS = 30000;
 
-/** 前身と同じ形の URL: ./sketches/<name>/main.html?width=&height=&layoutOrientation= */
-export function sketchUrl(name, { width, height, layoutOrientation }) {
+/**
+ * 前身と同じ形の URL に、乱数のシードを足したもの:
+ * ./sketches/<name>/main.html?width=&height=&layoutOrientation=&plototyperSeed=
+ */
+export function sketchUrl(name, { width, height, layoutOrientation, seed }) {
   const q = new URLSearchParams({ width, height, layoutOrientation });
+  if (seed !== undefined && seed !== null) q.set(SEED_PARAM, String(seed));
   return `./sketches/${encodeURIComponent(name)}/main.html?${q}`;
 }
 

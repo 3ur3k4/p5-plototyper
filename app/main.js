@@ -2,7 +2,7 @@
 
 import { getHandle, setHandle, getConfig, setConfig } from '../shared/handle-store.js';
 import { listSketchNames, readPermission } from '../shared/folder.js';
-import { DEFAULT_READ_MODE } from '../shared/protocol.js';
+import { DEFAULT_READ_MODE, newSeed } from '../shared/protocol.js';
 import { startServiceWorker, answerRelayRequests } from './service-worker.js';
 import { SketchFrame, sketchUrl } from './sketch-frame.js';
 
@@ -15,7 +15,7 @@ function log(...args) {
   console.log('[plototyper]', ...args);
 }
 
-const state = { root: null, svg: null };
+const state = { root: null, svg: null, sketchName: null, seed: null };
 
 // --- フォルダ ---
 
@@ -72,15 +72,46 @@ const sketch = new SketchFrame($('frame'), {
   onSketchError: (message) => log('sketch error:', message),
 });
 
-$('load').addEventListener('click', async () => {
-  const name = $('sketches').value;
+async function loadSketch(name) {
   if (!name) return;
-  const url = sketchUrl(name, { width: $('width').value, height: $('height').value, layoutOrientation: $('layout').value });
+  state.sketchName = name;
+  const url = sketchUrl(name, {
+    width: $('width').value,
+    height: $('height').value,
+    layoutOrientation: $('layout').value,
+    seed: state.seed,
+  });
   const head = await fetch(url, { method: 'HEAD' });
   const header = (k) => head.headers.get(`X-Plototyper-${k}`);
   log(`load ${url} → ${head.status} source=${header('Source')} bridge=${header('Bridge')}`);
   if (header('Errors')) log('  errors:', header('Errors'));
   sketch.load(url);
+}
+
+$('load').addEventListener('click', () => loadSketch($('sketches').value));
+
+// --- 乱数のシード ---
+
+async function useSeed(seed) {
+  state.seed = seed >>> 0;
+  $('seed').value = state.seed;
+  await setConfig('seed', state.seed);
+}
+
+$('seed').addEventListener('change', async (e) => {
+  if (!/^\d+$/.test(e.target.value)) {
+    e.target.value = state.seed;
+    return;
+  }
+  await useSeed(Number(e.target.value));
+  log('seed =', state.seed);
+  await loadSketch(state.sketchName);
+});
+
+$('reseed').addEventListener('click', async () => {
+  await useSeed(newSeed());
+  log('seed =', state.seed);
+  await loadSketch(state.sketchName);
 });
 
 // --- 書き出し ---
@@ -91,10 +122,12 @@ function countElements(svg) {
   return Object.fromEntries([['bytes', svg.length], ...counts.filter(([, n]) => n)]);
 }
 
-function offerDownload(linkId, text, type) {
+/** 保存するファイル名: <スケッチ名>_seed<シード>.<拡張子> */
+const outputName = (ext) => `${state.sketchName ?? 'sketch'}_seed${state.seed}.${ext}`;
+
+function offerDownload(linkId, text, type, filename) {
   const url = URL.createObjectURL(new Blob([text], { type }));
-  $(linkId).href = url;
-  $(linkId).hidden = false;
+  Object.assign($(linkId), { href: url, download: filename, hidden: false });
   return url;
 }
 
@@ -104,7 +137,7 @@ $('capture').addEventListener('click', async () => {
     state.svg = msg.svg;
     log(`svg captured in ${msg.ms.toFixed(1)} ms (target=${msg.target}, shim=${msg.instanceShim})`, countElements(msg.svg));
     log('  info:', msg.info);
-    $('preview').src = offerDownload('downloadSvg', msg.svg, 'image/svg+xml');
+    $('preview').src = offerDownload('downloadSvg', msg.svg, 'image/svg+xml', outputName('svg'));
     $('convert').disabled = false;
   } catch (e) {
     log('capture failed:', e.message, e.info ?? '');
@@ -131,7 +164,7 @@ $('convert').addEventListener('click', async () => {
     const t0 = performance.now();
     const gcode = converter.convert(state.svg, options);
     log(`gcode: ${gcode.split('\n').length} lines, ${gcode.length} bytes, ${(performance.now() - t0).toFixed(0)} ms`);
-    offerDownload('downloadGcode', gcode, 'text/plain');
+    offerDownload('downloadGcode', gcode, 'text/plain', outputName('gcode'));
   } catch (e) {
     log('convert failed:', e.message);
   }
@@ -146,6 +179,7 @@ answerRelayRequests(async () => state.root ?? (await getHandle()) ?? null);
     const reg = await startServiceWorker();
     log('service worker ready, scope =', reg.scope);
     $('readMode').value = (await getConfig('readMode')) ?? DEFAULT_READ_MODE;
+    await useSeed((await getConfig('seed')) ?? newSeed());
     state.root = (await getHandle()) ?? null;
     const permission = await showPermission();
     if (state.root) log(`restored folder handle "${state.root.name}" from IndexedDB, permission = ${permission}`);

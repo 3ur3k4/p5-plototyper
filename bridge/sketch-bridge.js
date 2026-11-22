@@ -12,6 +12,12 @@
 // スケッチ自身が draw() の中で呼ぶ begin / end は、ブリッジが記録を握るために
 // 「対象を覚えるだけ」の no-op にする（毎フレームの多重の差し替えと、勝手なダウンロードを防ぐ）。
 //
+// 乱数の固定: URL に plototyperSeed=<整数> があれば（名前は shared/protocol.js の SEED_PARAM と同じ）、
+//   - setup() の前に randomSeed と noiseSeed を入れる（読み込み直しても同じ絵になる）
+//   - 最初の draw() と、記録のための redraw() の前に randomSeed を入れ直す（画面と SVG が一致する）
+//   スケッチ自身が randomSeed / noiseSeed を呼んだら、そちらを優先して draw() の前には入れ直さない。
+//   Math.random() を直接使う部分は固定できない。
+//
 // 親とのやりとり（同一オリジンの postMessage）:
 //   親 → iframe: { type: 'plototyper:capture', id, options? }
 //   iframe → 親: { type: 'plototyper:ready', info }
@@ -32,14 +38,74 @@
     if (window.parent !== window) window.parent.postMessage(msg, location.origin);
   };
 
+  // --- 乱数の固定 ---
+
+  const SEED_PARAM = 'plototyperSeed';
+
+  function readSeed() {
+    const raw = new URLSearchParams(location.search).get(SEED_PARAM);
+    if (raw === null || !/^\d+$/.test(raw)) return null;
+    return Number(raw) >>> 0;
+  }
+
+  const seeder = {
+    seed: readSeed(),
+    sketchCalled: { randomSeed: false, noiseSeed: false },
+    original: {},
+    reseedBeforeDraw: false,
+
+    /** p5 の randomSeed / noiseSeed を包み、スケッチが自分で呼んだかを覚える（instance を作る前に行う） */
+    wrap(p5) {
+      for (const name of ['randomSeed', 'noiseSeed']) {
+        const original = p5.prototype[name];
+        this.original[name] = original;
+        const called = this.sketchCalled;
+        p5.prototype[name] = function plototyperSeedWrapper(...args) {
+          called[name] = true;
+          return original.apply(this, args);
+        };
+      }
+    },
+
+    /** setup() の前: 乱数とノイズの両方を固定する */
+    onInit(inst) {
+      if (this.seed === null) return;
+      this.original.randomSeed.call(inst, this.seed);
+      this.original.noiseSeed.call(inst, this.seed);
+      this.reseedBeforeDraw = true; // 最初の draw() の前にも入れ直す
+    },
+
+    /** draw() の直前（p5 の pre フック）: 頼まれていれば randomSeed を入れ直す */
+    onPreDraw(inst) {
+      if (!this.reseedBeforeDraw) return;
+      this.reseedBeforeDraw = false;
+      if (!inst || this.seed === null || this.sketchCalled.randomSeed) return;
+      this.original.randomSeed.call(inst, this.seed);
+    },
+
+    armForNextDraw() {
+      this.reseedBeforeDraw = true;
+    },
+
+    info() {
+      return { seed: this.seed, sketchCalled: { ...this.sketchCalled } };
+    },
+  };
+
   // --- p5 の instance を集める（global / instance どちらでも constructor で init フックが走る） ---
 
   function hookP5(p5) {
     if (!p5 || !p5.prototype || p5.__plototyperHooked) return;
     p5.__plototyperHooked = true;
+    seeder.wrap(p5);
     p5.prototype.registerMethod('init', function () {
       instances.push(this);
+      seeder.onInit(this);
       wrapPlotSvg();
+    });
+    // p5 は global mode では pre フックを window を this にして呼ぶので、instance に引き直す
+    p5.prototype.registerMethod('pre', function () {
+      seeder.onPreDraw(this === window ? liveInstance() : this);
     });
   }
 
@@ -130,6 +196,7 @@
       plotSvg: api ? `${api.style} (VERSION ${api.version})` : null,
       sketchCalledBegin: !!lastTarget,
       suppressed: { ...suppressed },
+      random: seeder.info(),
     };
   }
 
@@ -205,6 +272,7 @@
     let svg = null;
     try {
       real.begin.call(window.p5plotSvg, target, real.style === 'v0.3' ? null : 'plototyper.svg');
+      seeder.armForNextDraw();
       inst.redraw();
     } finally {
       try {
