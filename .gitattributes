@@ -1,4 +1,4 @@
 converter/wasm/** linguist-generated=true
-libraries/** linguist-vendored=true
+public/libraries/** linguist-vendored=true
 fixtures/** linguist-vendored=true
 *.wasm binary

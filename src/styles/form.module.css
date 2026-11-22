@@ -1,0 +1,137 @@
+/*
+ * 入力欄とセクションの共通の見た目（CSS Modules）。GcodeTracer の Settings Drawer / Left Panel の欄に合わせている。
+ * 使う側: import form from '@/styles/form.module.css' → :class="form.field"
+ */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 10px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ts);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  color: var(--ts);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--tp);
+  background-color: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 8px;
+  user-select: text;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ts);
+}
+
+.input:disabled,
+.input:read-only {
+  opacity: 0.6;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+textarea.input {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.error {
+  font-size: 11px;
+  color: var(--danger);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--ts);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 6px 0;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface2);
+  color: var(--ts);
+}
+
+.button:hover:not(:disabled) {
+  color: var(--tp);
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.primary {
+  composes: button;
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--surface);
+}
+
+.primary:hover:not(:disabled) {
+  color: var(--surface);
+  filter: brightness(1.12);
+}
+
+.danger {
+  composes: button;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.danger:hover:not(:disabled) {
+  color: var(--danger);
+  background-color: var(--surface);
+}

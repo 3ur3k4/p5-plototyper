@@ -1,3 +1,4 @@
 wasm/svg2gcode/target/
 node_modules/
 .DS_Store
+dist/

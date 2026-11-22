@@ -1,0 +1,57 @@
+/*
+ * デザイントークン。GcodeTracer（3ur3k4/GcodeTracer の src/styles/tokens.css）と同じ値を使い、
+ * Plototyper で足したものは後半にまとめる。コンポーネントの CSS では、色・書体・余白・角丸にこのトークンを使う。
+ */
+:root {
+  --bg: #f2f2ef;
+  --surface: #ffffff;
+  --surface2: #f7f7f4;
+  --border: #dededa;
+  --tp: #191919;
+  --ts: #6e6e6e;
+  --accent: #0aaa33;
+  --danger: #d92d20;
+  --warning: #c77a1f;
+
+  --grid-line: #e0e0dc;
+
+  /* 欧文は IBM Plex Sans / Mono、和文は IBM Plex Sans JP で表示する */
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans JP', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans JP', ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Plototyper で足したもの */
+  --paper: #ffffff;            /* 用紙（スケッチと SVG の下地） */
+  --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.18);
+  --toolbar-h: 46px;
+  --panel-w: 230px;
+  --ribbon-h: 30px;
+  --icon-button: 36px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919;
+    --surface: #222222;
+    --surface2: #2a2a2a;
+    --border: #3a3a3a;
+    --tp: #fafaf7;
+    --ts: #9a9a9a;
+    --accent: #0fd140;
+    --danger: #e73427;
+    --warning: #f5a623;
+
+    --grid-line: #2e2e2e;
+    --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+}

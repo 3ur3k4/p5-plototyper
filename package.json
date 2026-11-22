@@ -5,8 +5,27 @@
   "type": "module",
   "description": "Plototyper: p5.js sketches to pen-plotter G-code in the browser (PWA)",
   "scripts": {
-    "test": "node --test \"test/**/*.test.js\"",
-    "build:wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path wasm/svg2gcode/Cargo.toml && wasm-bindgen --target web --out-dir converter/wasm wasm/svg2gcode/target/wasm32-unknown-unknown/release/svg2gcode_wasm.wasm",
-    "serve": "python3 -m http.server 8765 --bind 127.0.0.1 --directory .."
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit && tsc -p tsconfig.sw.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path wasm/svg2gcode/Cargo.toml && wasm-bindgen --target web --out-dir converter/wasm wasm/svg2gcode/target/wasm32-unknown-unknown/release/svg2gcode_wasm.wasm"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans-jp": "^5.3.1",
+    "@lucide/vue": "^1.77.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1",
+    "vue-tsc": "^3.3.14"
   }
 }
