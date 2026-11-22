@@ -44,9 +44,33 @@ export class SketchFrame {
     this.frame.src = url;
   }
 
-  /** スケッチのキャンバス（無ければ null） */
+  /** スケッチのキャンバス（無ければ null）。p5 が作ったメインのキャンバスを優先する */
   canvas() {
-    return this.frame.contentDocument?.querySelector('canvas') ?? null;
+    const doc = this.frame.contentDocument;
+    return doc?.querySelector('canvas.p5Canvas') ?? doc?.querySelector('canvas') ?? null;
+  }
+
+  /**
+   * 今のキャンバスの絵を、width × height px の PNG にする（表示の拡大・回転は含まない）。
+   * pixelDensity が 1 でない（高解像度の画面）ときは、width × height に縮小する。
+   * @returns {Promise<{ blob: Blob, width: number, height: number, density: number }>}
+   */
+  async capturePng() {
+    const canvas = this.canvas();
+    const size = this.canvasSize();
+    if (!canvas || !size) throw new Error('png: no sketch canvas');
+    const { width, height } = size;
+    const density = canvas.width / width;
+    let source = canvas;
+    if (canvas.width !== width || canvas.height !== height) {
+      source = Object.assign(document.createElement('canvas'), { width, height });
+      const ctx = source.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(canvas, 0, 0, width, height);
+    }
+    const blob = await new Promise((resolve, reject) =>
+      source.toBlob((b) => (b ? resolve(b) : reject(new Error('png: toBlob failed'))), 'image/png'));
+    return { blob, width, height, density };
   }
 
   /** キャンバスの CSS 上の大きさ（p5 の width / height）。transform の影響は受けない */

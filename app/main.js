@@ -9,6 +9,7 @@ import { PageForm } from './page-form.js';
 import { ViewControl } from './view-control.js';
 import { ProfileStore } from './profile-store.js';
 import { ProfilePanel } from './profile-panel.js';
+import { withDpi } from '../shared/png.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -134,8 +135,10 @@ function countElements(svg) {
 /** 保存するファイル名: <スケッチ名>_seed<シード>.<拡張子> */
 const outputName = (ext) => `${state.sketchName ?? 'sketch'}_seed${state.seed}.${ext}`;
 
-function offerDownload(linkId, text, type, filename) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+/** @param {string | Uint8Array} data */
+function offerDownload(linkId, data, type, filename) {
+  URL.revokeObjectURL($(linkId).href);
+  const url = URL.createObjectURL(new Blob([data], { type }));
   Object.assign($(linkId), { href: url, download: filename, hidden: false });
   return url;
 }
@@ -150,6 +153,19 @@ $('capture').addEventListener('click', async () => {
     $('convert').disabled = false;
   } catch (e) {
     log('capture failed:', e.message, e.info ?? '');
+  }
+});
+
+// PNG はキャンバスの px のまま。解像度には用紙の欄の DPI を書き込む
+$('png').addEventListener('click', async () => {
+  try {
+    const { blob, width, height, density } = await sketch.capturePng();
+    const { dpi } = page.value();
+    const bytes = withDpi(new Uint8Array(await blob.arrayBuffer()), dpi);
+    offerDownload('downloadPng', bytes, 'image/png', outputName('png'));
+    log(`png: ${width} x ${height} px, ${dpi} dpi, ${bytes.length} bytes${density === 1 ? '' : ` (pixelDensity ${density} から縮小)`}`);
+  } catch (e) {
+    log('png failed:', e.message);
   }
 });
 
