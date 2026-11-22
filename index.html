@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plototyper</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      :root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif; }
+      body { margin: 0; display: grid; grid-template-columns: 340px 1fr 1fr; height: 100vh; }
+      aside { padding: 12px; overflow: auto; border-right: 1px solid #8884; display: flex; flex-direction: column; gap: 10px; }
+      fieldset { border: 1px solid #8884; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      input[type='number'] { width: 6em; }
+      select[size] { width: 100%; }
+      #log { flex: 1; min-height: 160px; margin: 0; font: 11px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow: auto; background: #8881; padding: 6px; }
+      iframe, .preview { width: 100%; height: 100vh; border: 0; background: #fff; }
+      .preview { object-fit: contain; border-left: 1px solid #8884; }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <strong>Plototyper（検証版）</strong>
+      <fieldset>
+        <legend>スケッチフォルダ</legend>
+        <button id="pick">フォルダを選ぶ</button>
+        <button id="grant" hidden>読み取りを許可する</button>
+        <div id="folder"></div>
+        <label>SW の読み方
+          <select id="readMode">
+            <option value="auto">auto（direct → relay）</option>
+            <option value="direct">direct のみ</option>
+            <option value="relay">relay のみ</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>スケッチ</legend>
+        <select id="sketches" size="8"></select>
+        <label>width <input id="width" type="number" value="1654" /></label>
+        <label>height <input id="height" type="number" value="2339" /></label>
+        <label>layout
+          <select id="layout"><option>portrait</option><option>landscape</option></select>
+        </label>
+        <button id="load">読み込む</button>
+      </fieldset>
+      <fieldset>
+        <legend>書き出し</legend>
+        <button id="capture">SVG を取り出す</button>
+        <button id="convert" disabled>G-code にする</button>
+        <a id="downloadSvg" download="sketch.svg" hidden>SVG</a>
+        <a id="downloadGcode" download="sketch.gcode" hidden>G-code</a>
+        <label><input id="noShim" type="checkbox" /> instance shim を切る（検証用）</label>
+      </fieldset>
+      <pre id="log"></pre>
+    </aside>
+    <iframe id="frame" title="sketch"></iframe>
+    <img id="preview" class="preview" alt="" />
+    <script type="module" src="./app/main.js"></script>
+  </body>
+</html>

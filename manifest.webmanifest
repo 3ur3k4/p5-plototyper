@@ -1,0 +1,10 @@
+{
+  "name": "Plototyper",
+  "short_name": "Plototyper",
+  "description": "p5.js sketches to pen-plotter G-code, in the browser",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
