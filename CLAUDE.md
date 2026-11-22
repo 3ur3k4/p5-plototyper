@@ -10,6 +10,16 @@ npm run serve       # 親ディレクトリを配信 → http://127.0.0.1:8765/p
 npm run build:wasm  # wasm/svg2gcode をビルドして converter/wasm/ に出す
 ```
 
+## 設計の原則（SOLID・DRY）
+
+- **単一責任（S）**: 1 つのモジュール・関数は 1 つの理由でだけ変わるようにする。例: フォルダを読む（`shared/folder.js`）、保存する（`shared/handle-store.js`）、配信する（`sw.js`）、記録する（`bridge/`）、変換する（`converter/`）を混ぜない。
+- **開放閉鎖（O）**: 種類が増えそうなところは、分岐を書き足すのではなく表や戦略の追加で広げる。例: SW の読み方（direct / relay）は reader の並び、Content-Type は表、plotSvg の版の違いは API を返す関数 1 か所に閉じ込める。
+- **リスコフの置換（L）**: 同じ役割の実装は同じ形で差し替えられるようにする。例: どの reader も `(segments) → { body, lastModified }` を返し、見つからないときは同じ `NotFoundError` を投げる。
+- **インターフェース分離（I）**: 使う側が要る分だけを渡す。例: `converter/convert.js` は WASM モジュール全体ではなく `convert` を持つものだけを受ける。
+- **依存性逆転（D）**: 中身は外から受け取る。例: 変換の純関数は WASM を引数で受け、Node でもブラウザでも同じ関数をテストできるようにする。
+- **DRY**: 同じ知識（DB の名前と形、パスの解き方、設定の読み替え）は 1 か所に置き、SW とページの両方から import する。コピーで済ませない。ただし偶然似ているだけのコードは無理にまとめない。
+- 原則は道具。小さな検証用コードに抽象を重ねすぎない。迷ったら読みやすい方を選ぶ。
+
 ## 守ること
 
 - **ユーザーのスケッチを変更しない。** スケッチ側の都合は Service Worker とブリッジ（`bridge/sketch-bridge.js`）で吸収する。
