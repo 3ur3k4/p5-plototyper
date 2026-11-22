@@ -9,7 +9,8 @@ p5.js のスケッチを、少ない工程でペンプロッタ用の G-code に
 | パス | 中身 |
 | --- | --- |
 | `index.html`, `app/` | 検証用の最小ページ（フォルダを選ぶ → iframe で動かす → SVG → G-code） |
-| `sw.js` | Service Worker。`./sketches/<name>/…` を、選んだフォルダの中身で返す。HTML にはブリッジを差し込む |
+| `sw.js` | Service Worker（module）。`./sketches/<name>/…` を、選んだフォルダの中身で返す。HTML にはブリッジを差し込む |
+| `shared/` | ページと Service Worker の両方が使うもの（IndexedDB・フォルダの読み取り・Content-Type・メッセージ名） |
 | `bridge/sketch-bridge.js` | スケッチの `<head>` に差し込まれ、親の合図で p5.plotSvg の記録を 1 回行い SVG を返す |
 | `libraries/` | 前身と同じ p5.js 1.11.5 と p5.plotSvg 0.1.6（スケッチが `../../libraries/` で読むため） |
 | `converter/` | 変換と整形の純関数（DOM 非依存）。`converter/wasm/` は生成物 |

@@ -62,32 +62,27 @@
 
   // --- p5.plotSvg の記録関数を握る ---
 
+  // p5.plotSvg の版ごとの関数名。新しい版の形はここに足す（先にあるものを優先）。
+  const PLOT_SVG_STYLES = [
+    { style: 'v0.3', names: { begin: 'beginRecordSvg', end: 'endRecordSvg', pause: 'pauseRecordSvg', isRecording: 'isRecordingSvg' } },
+    { style: 'v0.1', names: { begin: 'beginRecordSVG', end: 'endRecordSVG', pause: 'pauseRecordSVG', isRecording: 'isRecordingSVG' } },
+  ];
+
   function plotApi() {
     const lib = window.p5plotSvg;
     if (!lib) return null;
-    if (typeof lib.beginRecordSvg === 'function') {
-      return {
-        version: lib.VERSION ?? '?',
-        style: 'v0.3',
-        begin: lib.beginRecordSvg,
-        end: lib.endRecordSvg,
-        pause: lib.pauseRecordSvg,
-        isRecording: lib.isRecordingSvg ?? lib.isRecordingSVG,
-        globals: { begin: 'beginRecordSvg', end: 'endRecordSvg', pause: 'pauseRecordSvg' },
-      };
-    }
-    if (typeof lib.beginRecordSVG === 'function') {
-      return {
-        version: lib.VERSION ?? '?',
-        style: 'v0.1',
-        begin: lib.beginRecordSVG,
-        end: lib.endRecordSVG,
-        pause: lib.pauseRecordSVG,
-        isRecording: lib.isRecordingSVG,
-        globals: { begin: 'beginRecordSVG', end: 'endRecordSVG', pause: 'pauseRecordSVG' },
-      };
-    }
-    return null;
+    const found = PLOT_SVG_STYLES.find(({ names }) => typeof lib[names.begin] === 'function');
+    if (!found) return null;
+    const { style, names } = found;
+    return {
+      version: lib.VERSION ?? '?',
+      style,
+      begin: lib[names.begin],
+      end: lib[names.end],
+      pause: lib[names.pause],
+      isRecording: lib[names.isRecording],
+      globals: names,
+    };
   }
 
   function wrapPlotSvg() {

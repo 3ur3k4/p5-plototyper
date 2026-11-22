@@ -1,4 +1,4 @@
-// IndexedDB にフォルダのハンドルと小さな設定を置く（sw.js と同じ DB・同じ形）。
+// IndexedDB にフォルダのハンドルと小さな設定を置く。ページと Service Worker の両方から使う。
 
 const DB_NAME = 'plototyper';
 const DB_VERSION = 1;
