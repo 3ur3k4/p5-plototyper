@@ -1,4 +1,25 @@
-wasm/svg2gcode/target/
+# 依存パッケージ
 node_modules/
-.DS_Store
+
+# ビルドの出力（converter/wasm/ の生成物はコミットする）
 dist/
+wasm/svg2gcode/target/
+
+# ログと環境変数
+*.log
+.env
+.env.*
+
+# OS
+.DS_Store
+
+# AI エージェントの道具（Impeccable のスキルと hooks、個人の設定）
+# 手元で入れ直せるので、リポジトリには入れない
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+
+# Impeccable の個人の設定（PRODUCT.md、DESIGN.md、.impeccable/config.json などはコミットする）
+.impeccable/config.local.json
