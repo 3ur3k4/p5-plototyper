@@ -1,6 +1,7 @@
 <!--
   プロッタの設定（プロファイル）の編集: 選ぶ・編集して保存・複製・削除・CLI の設定ファイルとして書き出す / 読み込む。
   最初から入っている「p5js-sketch-browser と同じ」は読み取り専用で、複製すると編集できる。
+  後処理の「用紙に置く」が入っているあいだは、大きさに効かない dpi の欄を非活性にする（値は保ったまま保存・書き出しする）。
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
@@ -8,11 +9,16 @@ import { Copy, Download, Save, Trash2, Upload } from '@lucide/vue';
 import form from '@/styles/form.module.css';
 import AppSelect from './ui/AppSelect.vue';
 import type { SelectOption } from './ui/types';
+import { usePostprocessStore } from '@/stores/postprocess';
 import { useProfilesStore } from '@/stores/profiles';
 
 const DELETE_CONFIRM_MS = 3000;
 
 const profiles = useProfilesStore();
+const post = usePostprocessStore();
+
+/** 「用紙に置く」が入っているときは、G-code の大きさが用紙の mm で決まり、dpi は効かない */
+const unused = (key: string): boolean => key === 'dpi' && post.settings.place;
 const fileRef = ref<HTMLInputElement | null>(null);
 
 const options = computed<SelectOption<string>[]>(() =>
@@ -73,11 +79,13 @@ const valueOf = (event: Event): string => (event.target as HTMLInputElement | HT
         inputmode="decimal"
         :value="profiles.draft.fields[f.key]"
         :readonly="profiles.readOnly"
+        :disabled="unused(f.key)"
         :placeholder="f.optional ? '空なら指定しない' : ''"
         :aria-invalid="!!profiles.draft.errors[f.key]"
         spellcheck="false"
         @input="profiles.edit(f.key, valueOf($event))"
       />
+      <span v-if="unused(f.key)" :class="form.note">「用紙に置く」が入っているあいだは使いません。G-code の大きさは用紙の mm で決まります。</span>
       <span v-if="profiles.draft.errors[f.key]" :class="form.error">{{ profiles.draft.errors[f.key] }}</span>
     </label>
 

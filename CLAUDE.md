@@ -59,7 +59,6 @@ npm run build:wasm  # wasm/svg2gcode をビルドし、converter/wasm/ に出力
 
 次の作業は、まだ始めません。始めるときは、先にユーザーに確認してください。
 
-- SVG の後処理（作品の枠で線を切る、点を置き換える、用紙の上に配置する）
 - GitHub Pages への配備と、Service Worker の事前キャッシュ
 
 ## 文書の書き方

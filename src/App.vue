@@ -15,6 +15,7 @@ import SettingsDrawer from './components/SettingsDrawer.vue';
 import { startServiceWorker, answerRelayRequests } from './lib/service-worker';
 import { useFolderStore } from './stores/folder';
 import { usePageStore } from './stores/page';
+import { usePostprocessStore } from './stores/postprocess';
 import { useSeedStore } from './stores/seed';
 import { useProfilesStore } from './stores/profiles';
 import { useDevSettingsStore } from './stores/devSettings';
@@ -48,6 +49,7 @@ onMounted(async () => {
     await useDevSettingsStore().restore();
     await useSeedStore().restore();
     log.info('page =', await usePageStore().restore());
+    log.info('postprocess =', await usePostprocessStore().restore());
     await useProfilesStore().load();
     await folder.restore();
   } catch (e) {

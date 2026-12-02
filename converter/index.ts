@@ -12,6 +12,8 @@ export { optionsFromCliSettings, type CliSettings } from './settings';
 export * from './profile';
 export * from './types';
 export { describeSnippetError } from './validate';
+export * from './svg/postprocess';
+export type { PaperMm, Placement } from './svg/place';
 
 export interface Converter {
   /** X / Y / Z / F の値を小数 4 桁に丸めた G-code */

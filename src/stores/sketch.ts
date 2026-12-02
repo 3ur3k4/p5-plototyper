@@ -1,17 +1,19 @@
 // スケッチを動かす iframe と、SVG / G-code / PNG の書き出し。
-// iframe とのやりとりは lib/sketch-frame.ts、変換は converter/、用紙は page ストアに任せる。
+// iframe とのやりとりは lib/sketch-frame.ts、後処理と変換は converter/、用紙は page ストア、後処理の設定は postprocess ストアに任せる。
 
 import { defineStore } from 'pinia';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { SketchFrame, sketchUrl } from '@/lib/sketch-frame';
 import { saveFile } from '@/lib/download';
 import { loadConverter } from '@/lib/converter';
 import { withDpi } from '@shared/png';
-import type { CanvasSize, PageSettings } from '@shared/paper';
+import { paperMm, type CanvasSize, type PageSettings } from '@shared/paper';
+import { movesOrigin, postprocessSvg, type PostprocessResult } from '@converter/svg/postprocess';
 import { usePageStore } from './page';
 import { useSeedStore } from './seed';
 import { useProfilesStore } from './profiles';
 import { useDevSettingsStore } from './devSettings';
+import { usePostprocessStore } from './postprocess';
 import { useLogStore } from './log';
 
 /** 実行中の操作。同時に 1 つだけ実行する */
@@ -39,6 +41,11 @@ export const useSketchStore = defineStore('sketch', () => {
   const ready = ref(false);
   /** p5 のキャンバスの大きさ（px） */
   const canvas = ref<CanvasSize | null>(null);
+  /** スケッチから取り出したままの SVG */
+  const rawSvg = ref<string | null>(null);
+  /** 後処理の結果（後処理に失敗したときは null で、取り出したままの SVG を使う） */
+  const processed = shallowRef<PostprocessResult | null>(null);
+  /** 保存とプレビューに使う SVG（後処理を通したもの） */
   const svg = ref<string | null>(null);
   const svgUrl = ref<string | null>(null);
   const busy = ref<SketchTask | null>(null);
@@ -47,11 +54,38 @@ export const useSketchStore = defineStore('sketch', () => {
   const layoutListeners = new Set<() => void>();
   const log = () => useLogStore();
 
-  function setSvg(text: string | null): void {
+  /** 取り出したままの SVG に、いまの設定で後処理をかけ直す */
+  function reprocess(): void {
+    const raw = rawSvg.value;
+    processed.value = null;
+    if (raw) {
+      try {
+        const t0 = performance.now();
+        const r = postprocessSvg(raw, { ...usePostprocessStore().settings, paper: paperMm(usePageStore().page) });
+        processed.value = r;
+        if (r.svg !== raw) log().info(`postprocess in ${(performance.now() - t0).toFixed(1)} ms:`, r.report);
+        r.warnings.forEach((w) => log().info('postprocess warning:', w));
+      } catch (e) {
+        log().error('postprocess failed (取り出したままの SVG を使います):', (e as Error).message);
+      }
+    }
+    const text = processed.value?.svg ?? raw;
     if (svgUrl.value) URL.revokeObjectURL(svgUrl.value);
     svg.value = text;
     svgUrl.value = text ? URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })) : null;
   }
+
+  function setSvg(text: string | null): void {
+    rawSvg.value = text;
+    reprocess();
+  }
+
+  // 後処理の設定や用紙を変えたら、取り出した SVG にかけ直す（取り出し直さなくてよい）
+  watch(
+    () => [{ ...usePostprocessStore().settings }, paperMm(usePageStore().page)],
+    () => rawSvg.value && reprocess(),
+    { deep: true },
+  );
 
   /** 保存するファイル名: <スケッチ名>_seed<シード>.<拡張子> */
   const outputName = (ext: string): string => `${name.value ?? 'sketch'}_seed${seed.value}.${ext}`;
@@ -113,7 +147,7 @@ export const useSketchStore = defineStore('sketch', () => {
   }
 
   return {
-    name, seed, loaded, source, ready, canvas, svg, svgUrl, svgStats, busy,
+    name, seed, loaded, source, ready, canvas, rawSvg, processed, svg, svgUrl, svgStats, busy,
     frame,
     attach,
     load,
@@ -128,11 +162,15 @@ export const useSketchStore = defineStore('sketch', () => {
     }),
     /** 選んでいるプロファイルで G-code にして保存する。SVG がまだ無ければ先に取り出す */
     saveGcode: () => run('gcode', async (f) => {
-      const text = svg.value ?? (await captureNow(f));
+      if (!rawSvg.value) await captureNow(f);
       const profiles = useProfilesStore();
+      const options = profiles.options();
+      const result = processed.value;
+      const text = result ? result.forGcode(options.dpi) : rawSvg.value!;
+      if (result?.placement && movesOrigin(options)) log().info(`gcode warning: プロファイル「${profiles.selected.name}」の origin が 0 以外なので、G-code は用紙の位置からずれます`);
       const converter = await loadConverter();
       const t0 = performance.now();
-      const gcode = converter.convert(text, profiles.options());
+      const gcode = converter.convert(text, options);
       log().info(`gcode (${profiles.selected.name}): ${gcode.split('\n').length} lines, ${(performance.now() - t0).toFixed(0)} ms`);
       saveFile(gcode, 'text/plain', outputName('gcode'));
     }),

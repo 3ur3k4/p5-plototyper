@@ -1,9 +1,10 @@
-<!-- 左のパネル（230px）: フォルダの状態 / スケッチの一覧 / シード / 用紙 -->
+<!-- 左のパネル（230px）: フォルダの状態 / スケッチの一覧 / シード / 用紙 / 後処理 -->
 <script setup lang="ts">
 import FolderBar from './FolderBar.vue';
 import SketchList from './SketchList.vue';
 import SeedSection from './SeedSection.vue';
 import PaperSection from './PaperSection.vue';
+import PostprocessSection from './PostprocessSection.vue';
 </script>
 
 <template>
@@ -12,6 +13,7 @@ import PaperSection from './PaperSection.vue';
     <SketchList :class="$style.list" />
     <SeedSection />
     <PaperSection />
+    <PostprocessSection />
   </aside>
 </template>
 

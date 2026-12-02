@@ -33,7 +33,7 @@ const readModeOptions: SelectOption<ReadMode>[] = [
         <span :class="form.fieldLabel">Service Worker の読み方</span>
         <AppSelect :model-value="dev.readMode" :options="readModeOptions" aria-label="Service Worker の読み方" @update:model-value="dev.setReadMode" />
       </div>
-      <div :class="$style.toggleRow">
+      <div :class="form.toggleRow">
         <span :class="form.fieldLabel">instance mode の shim を使う</span>
         <ToggleSwitch v-model="dev.instanceShim" label="instance mode の shim を使う" />
       </div>
@@ -88,11 +88,5 @@ const readModeOptions: SelectOption<ReadMode>[] = [
   font-size: 12px;
   font-weight: 600;
   color: var(--ts);
-}
-.toggleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 </style>
