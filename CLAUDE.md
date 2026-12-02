@@ -47,7 +47,7 @@ npm run build:wasm  # wasm/svg2gcode をビルドし、converter/wasm/ に出力
 
 - コンポーネントは `<script setup lang="ts">` の単一ファイルコンポーネントで書き、スタイルは CSS Modules（`<style module>`、共通のものは `src/styles/*.module.css`）で書きます。`<style scoped>` やグローバルなクラスは使いません。
 - **Tailwind は使いません。**
-- 色、書体、余白、角丸は `src/styles/tokens.css` のトークンを使い、生の色の値を書かないでください。トークンの値は GcodeTracer と同じにしてあるので、変えるときは GcodeTracer と合わせるかどうかをユーザーに確認してください。Plototyper だけのトークンは、ファイルの後半に足します。
+- 色、書体、余白、角丸は `src/styles/tokens.css` のトークンを使い、生の色の値を書かないでください。トークンの値は GcodeTracer と同じにしてあるので、変えるときは GcodeTracer と合わせるかどうかをユーザーに確認してください。ただし、アクセント色（`--accent`）だけは、GcodeTracer の緑ではなく p5.js の色（#ED225D）にしています。危険の色（`--danger`）と色相が近いので、エラーや削除は色だけで伝えず、文字かアイコンを必ず添えてください。Plototyper だけのトークンは、ファイルの後半に足します。
 - 書体は、欧文が IBM Plex Sans と IBM Plex Mono、和文が IBM Plex Sans JP（どれも `@fontsource`）です。数値、ファイル名、スケッチの名前には `--font-mono` を使います。
 - アイコンは Lucide（`@lucide/vue`）だけを使い、`stroke-width` は 1.75 にします。
 - ボタンや入力欄は、`src/components/ui/` の部品（IconButton、AppSelect、AppTooltip、SegmentedControl、ToggleSwitch）と `src/styles/form.module.css` を使い回してください。同じ見た目をコンポーネントごとに書き直さないでください。

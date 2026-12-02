@@ -1,6 +1,6 @@
 /*
  * デザイントークン。GcodeTracer（3ur3k4/GcodeTracer の src/styles/tokens.css）と同じ値を使い、
- * Plototyper で足したものは後半にまとめる。コンポーネントの CSS では、色・書体・余白・角丸にこのトークンを使う。
+ * Plototyper で足したものは後半にまとめる。例外として --accent だけは GcodeTracer の緑ではなく、p5.js の色（#ED225D）にしている。コンポーネントの CSS では、色・書体・余白・角丸にこのトークンを使う。
  */
 :root {
   --bg: #f2f2ef;
@@ -9,7 +9,7 @@
   --border: #dededa;
   --tp: #191919;
   --ts: #6e6e6e;
-  --accent: #0aaa33;
+  --accent: #ed225d;  /* p5.js の色。GcodeTracer とは違う */
   --danger: #d92d20;
   --warning: #c77a1f;
 
@@ -47,7 +47,7 @@
     --border: #3a3a3a;
     --tp: #fafaf7;
     --ts: #9a9a9a;
-    --accent: #0fd140;
+    --accent: #f86685;  /* 暗い面で 4.5:1 以上になるよう明るくしたもの */
     --danger: #e73427;
     --warning: #f5a623;
 

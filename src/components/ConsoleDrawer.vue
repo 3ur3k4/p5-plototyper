@@ -1,7 +1,7 @@
 <!-- 開発者向けの記録（GcodeTracer の Console Drawer と同じ見た目）。ヘッダーを押すと開閉する -->
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { ChevronDown, Trash2 } from '@lucide/vue';
+import { ChevronDown, CircleAlert, Trash2 } from '@lucide/vue';
 import { useLogStore } from '@/stores/log';
 
 const open = defineModel<boolean>({ default: false });
@@ -27,7 +27,9 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
   <section :class="[$style.drawer, { [$style.open]: open }]">
     <button type="button" :class="$style.header" :aria-expanded="open" @click="open = !open">
-      <span :class="[$style.dot, { [$style.error]: log.hasError }]" />
+      <!-- 危険の色はアクセント色と近いので、エラーは色だけでなく形（アイコン）でも示す -->
+      <CircleAlert v-if="log.hasError" :class="$style.alert" :size="12" :stroke-width="1.75" aria-label="エラーがあります" />
+      <span v-else :class="$style.dot" />
       <span :class="$style.title">Console</span>
       <span :class="$style.count">{{ log.lines.length }}</span>
       <span :class="$style.spacer" />
@@ -38,7 +40,7 @@ onBeforeUnmount(() => observer?.disconnect());
     </button>
     <ol v-if="open" ref="logRef" :class="$style.log">
       <li v-for="line in log.lines" :key="line.id" :class="$style[line.level]">
-        <span :class="$style.time">{{ line.time }}</span>{{ line.text }}
+        <span :class="$style.time">{{ line.time }}</span><CircleAlert v-if="line.level === 'error'" :class="$style.lineIcon" :size="12" :stroke-width="1.75" aria-label="エラー" />{{ line.text }}
       </li>
     </ol>
   </section>
@@ -73,8 +75,9 @@ onBeforeUnmount(() => observer?.disconnect());
   border-radius: 50%;
   background-color: var(--accent);
 }
-.dot.error {
-  background-color: var(--danger);
+.alert {
+  flex: none;
+  color: var(--danger);
 }
 .title {
   font-size: 11px;
@@ -118,6 +121,10 @@ onBeforeUnmount(() => observer?.disconnect());
 .time {
   margin-right: 1em;
   color: var(--ts);
+}
+.lineIcon {
+  margin-right: 0.4em;
+  vertical-align: -2px;
 }
 .info {
   color: var(--tp);
