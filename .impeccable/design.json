@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T23:37:28.473Z",
+  "title": "Design System: Plototyper",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "方眼の台",
+        "canonical": "oklch(96.0% 0.004 106)",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.002 106)",
+          "oklch(38% 0.004 106)",
+          "oklch(49% 0.004 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.004 106)",
+          "oklch(84% 0.002 106)",
+          "oklch(95% 0.001 106)"
+        ],
+        "dark": "#191919"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "道具の面",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ],
+        "dark": "#222222"
+      },
+      "surface2": {
+        "role": "neutral",
+        "displayName": "くぼんだ面",
+        "canonical": "oklch(97.5% 0.004 106)",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.002 106)",
+          "oklch(38% 0.004 106)",
+          "oklch(49% 0.004 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.004 106)",
+          "oklch(84% 0.002 106)",
+          "oklch(95% 0.001 106)"
+        ],
+        "dark": "#2a2a2a"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "線",
+        "canonical": "oklch(89.9% 0.005 107)",
+        "tonalRamp": [
+          "oklch(15% 0.002 107)",
+          "oklch(26% 0.003 107)",
+          "oklch(38% 0.005 107)",
+          "oklch(49% 0.005 107)",
+          "oklch(61% 0.005 107)",
+          "oklch(72% 0.005 107)",
+          "oklch(84% 0.003 107)",
+          "oklch(95% 0.002 107)"
+        ],
+        "dark": "#3a3a3a"
+      },
+      "tp": {
+        "role": "neutral",
+        "displayName": "墨",
+        "canonical": "oklch(21.3% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ],
+        "dark": "#fafaf7"
+      },
+      "ts": {
+        "role": "neutral",
+        "displayName": "鉛筆",
+        "canonical": "oklch(53.8% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ],
+        "dark": "#9a9a9a"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "アクセント（仮の緑。赤に近いピンクに変える予定）",
+        "canonical": "oklch(64.3% 0.197 145)",
+        "tonalRamp": [
+          "oklch(15% 0.059 145)",
+          "oklch(26% 0.108 145)",
+          "oklch(38% 0.183 145)",
+          "oklch(49% 0.197 145)",
+          "oklch(61% 0.197 145)",
+          "oklch(72% 0.183 145)",
+          "oklch(84% 0.108 145)",
+          "oklch(95% 0.059 145)"
+        ],
+        "dark": "#0fd140"
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "危険",
+        "canonical": "oklch(57.6% 0.209 29)",
+        "tonalRamp": [
+          "oklch(15% 0.063 29)",
+          "oklch(26% 0.114 29)",
+          "oklch(38% 0.194 29)",
+          "oklch(49% 0.209 29)",
+          "oklch(61% 0.209 29)",
+          "oklch(72% 0.194 29)",
+          "oklch(84% 0.114 29)",
+          "oklch(95% 0.063 29)"
+        ],
+        "dark": "#e73427"
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "注意",
+        "canonical": "oklch(64.8% 0.136 64)",
+        "tonalRamp": [
+          "oklch(15% 0.041 64)",
+          "oklch(26% 0.075 64)",
+          "oklch(38% 0.126 64)",
+          "oklch(49% 0.136 64)",
+          "oklch(61% 0.136 64)",
+          "oklch(72% 0.126 64)",
+          "oklch(84% 0.075 64)",
+          "oklch(95% 0.041 64)"
+        ],
+        "dark": "#f5a623"
+      },
+      "grid-line": {
+        "role": "neutral",
+        "displayName": "方眼の線",
+        "canonical": "oklch(90.6% 0.005 107)",
+        "tonalRamp": [
+          "oklch(15% 0.002 107)",
+          "oklch(26% 0.003 107)",
+          "oklch(38% 0.005 107)",
+          "oklch(49% 0.005 107)",
+          "oklch(61% 0.005 107)",
+          "oklch(72% 0.005 107)",
+          "oklch(84% 0.003 107)",
+          "oklch(95% 0.002 107)"
+        ],
+        "dark": "#2e2e2e"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "用紙",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "ツールバーの左端のアプリの名前だけに使います（Plex Mono の斜体）。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "画面の基本の大きさです。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "セクションの名前（大文字）とフォームのボタンの文字です。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "欄の名前、説明、注意、誤りの文です。"
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "入力欄の値、ドロップダウン、スケッチの一覧、Console の記録です。"
+      },
+      "data-small": {
+        "displayName": "Data small",
+        "purpose": "キャンバスの大きさ、拡大率、件数、リボンの値です。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-float",
+        "value": "0 4px 16px rgba(0, 0, 0, 0.18)",
+        "dark": "0 4px 16px rgba(0, 0, 0, 0.45)",
+        "purpose": "画面の上に重なって浮くもの（設定のドロワー、ドロップダウン）だけに使います。用紙には付けません。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "chevron-turn",
+        "value": "transform 0.15s ease",
+        "purpose": "ドロップダウンと Console を開くときに、山形のアイコンを 180 度回します。"
+      },
+      {
+        "name": "press",
+        "value": "scale(0.94)",
+        "purpose": "アイコンのボタンを押しているあいだ、少し縮めます。"
+      }
+    ],
+    "layout": [
+      {
+        "name": "toolbar-h",
+        "value": "46px"
+      },
+      {
+        "name": "panel-w",
+        "value": "230px"
+      },
+      {
+        "name": "ribbon-h",
+        "value": "30px"
+      },
+      {
+        "name": "icon-button",
+        "value": "36px"
+      },
+      {
+        "name": "settings-drawer",
+        "value": "300px"
+      },
+      {
+        "name": "svg-panel",
+        "value": "40%（最小 240px）"
+      },
+      {
+        "name": "grid",
+        "value": "40px"
+      }
+    ],
+    "pending": [
+      "アクセント色を、Plototyper だけ赤に近いピンクに変えます（値は未定です。GcodeTracer の緑とは分けます）。",
+      "SVG のプレビューの用紙の影を外します（The Float-Only Shadow Rule）。"
+    ]
+  },
+  "components": [
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "ツールバーの道具のボタンです。名前はツールチップで見せます。",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"フォルダを選ぶ\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/></svg></button>",
+      "css": ".ds-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--tp); } .ds-icon-btn:hover:not(:disabled) { background: var(--surface2); } .ds-icon-btn:active:not(:disabled) { transform: scale(0.94); } .ds-icon-btn:focus-visible { outline: 1px solid var(--ts); outline-offset: 1px; } .ds-icon-btn:disabled { opacity: 0.3; pointer-events: none; }"
+    },
+    {
+      "name": "Icon Button (Accent)",
+      "kind": "button",
+      "refersTo": "icon-button-accent",
+      "description": "主な操作（SVG を取り出す）のボタンです。画面に 1 つだけ置きます。",
+      "html": "<button class=\"ds-icon-btn ds-icon-btn-accent\" aria-label=\"SVG を取り出す\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg></button>",
+      "css": ".ds-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--tp); } .ds-icon-btn:hover:not(:disabled) { background: var(--surface2); } .ds-icon-btn:active:not(:disabled) { transform: scale(0.94); } .ds-icon-btn:focus-visible { outline: 1px solid var(--ts); outline-offset: 1px; } .ds-icon-btn:disabled { opacity: 0.3; pointer-events: none; } .ds-icon-btn-accent { background: var(--accent); border-color: var(--accent); color: var(--surface); } .ds-icon-btn-accent:hover:not(:disabled) { background: var(--accent); filter: brightness(1.12); }"
+    },
+    {
+      "name": "Form Button",
+      "kind": "button",
+      "refersTo": "form-button",
+      "description": "パネルとドロワーの中の、文字のボタンです。",
+      "html": "<button class=\"ds-form-btn\">複製</button>",
+      "css": ".ds-form-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 96px; padding: 6px 12px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--ts); } .ds-form-btn:hover:not(:disabled) { color: var(--tp); } .ds-form-btn:focus-visible { outline: 1px solid var(--ts); outline-offset: 1px; } .ds-form-btn:disabled { opacity: 0.4; }"
+    },
+    {
+      "name": "Form Button (Primary)",
+      "kind": "button",
+      "refersTo": "form-button-primary",
+      "description": "パネルの中の主な操作（保存、反映など）です。",
+      "html": "<button class=\"ds-form-btn ds-form-btn-primary\">保存</button>",
+      "css": ".ds-form-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 96px; padding: 6px 12px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--ts); } .ds-form-btn:hover:not(:disabled) { color: var(--tp); } .ds-form-btn:focus-visible { outline: 1px solid var(--ts); outline-offset: 1px; } .ds-form-btn:disabled { opacity: 0.4; } .ds-form-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--surface); } .ds-form-btn-primary:hover:not(:disabled) { color: var(--surface); filter: brightness(1.12); }"
+    },
+    {
+      "name": "Form Button (Danger)",
+      "kind": "button",
+      "refersTo": "form-button-danger",
+      "description": "削除のボタンです。1 回目で「もう一度」に変わり、2 回目で実行します。",
+      "html": "<button class=\"ds-form-btn ds-form-btn-danger\">削除</button>",
+      "css": ".ds-form-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 96px; padding: 6px 12px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface2); color: var(--ts); } .ds-form-btn:hover:not(:disabled) { color: var(--tp); } .ds-form-btn:focus-visible { outline: 1px solid var(--ts); outline-offset: 1px; } .ds-form-btn:disabled { opacity: 0.4; } .ds-form-btn-danger { border-color: var(--danger); color: var(--danger); } .ds-form-btn-danger:hover:not(:disabled) { color: var(--danger); background: var(--surface); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "値を等幅の書体で書く入力欄です。欄の名前を上に置きます。",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">DPI</span><input class=\"ds-input\" value=\"200\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 3px; width: 200px; } .ds-field-label { font-family: var(--font-sans); font-size: 11px; color: var(--ts); } .ds-input { width: 100%; font-family: var(--font-mono); font-size: 12px; color: var(--tp); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 8px; } .ds-input:focus { outline: none; border-color: var(--ts); } .ds-input[aria-invalid=\"true\"] { border-color: var(--danger); }"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "入力欄と同じ形のドロップダウンの引き金です。",
+      "html": "<button class=\"ds-select\"><span>A4 (210x297mm)</span><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-select { width: 200px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 7px 8px; font-family: var(--font-mono); font-size: 12px; color: var(--tp); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); text-align: left; } .ds-select svg { color: var(--ts); transition: transform 0.15s ease; } .ds-select:focus-visible { outline: none; border-color: var(--ts); } .ds-select:active svg { transform: rotate(180deg); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-selected",
+      "description": "2〜3 の選択肢を 1px の線でつなげた切り替えです。",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-item ds-seg-on\" role=\"radio\" aria-checked=\"true\">縦</button><button class=\"ds-seg-item\" role=\"radio\" aria-checked=\"false\">横</button></div>",
+      "css": ".ds-seg { display: flex; width: 200px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface2); } .ds-seg-item { flex: 1; height: 30px; border: none; border-left: 1px solid var(--border); background: transparent; color: var(--ts); font-family: var(--font-sans); font-size: 12px; } .ds-seg-item:first-child { border-left: none; } .ds-seg-item:hover { color: var(--tp); } .ds-seg-item:focus-visible { outline: 1px solid var(--ts); outline-offset: -2px; } .ds-seg-on, .ds-seg-on:hover { background: var(--surface); color: var(--accent); }"
+    },
+    {
+      "name": "Toggle Switch",
+      "kind": "custom",
+      "refersTo": "toggle-on",
+      "description": "後処理などのオンとオフです。名前を左に、スイッチを右端に置きます。",
+      "html": "<div class=\"ds-toggle-row\"><span>作品の枠で線を切る</span><button class=\"ds-toggle ds-toggle-on\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-knob\"></span></button></div>",
+      "css": ".ds-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 210px; font-family: var(--font-sans); font-size: 11px; color: var(--ts); } .ds-toggle { flex: none; width: 36px; height: 20px; border-radius: 10px; border: none; background: var(--border); padding: 2px; display: flex; justify-content: flex-start; } .ds-toggle-on { background: var(--accent); justify-content: flex-end; } .ds-toggle:focus-visible { outline: 1px solid var(--ts); outline-offset: 2px; } .ds-knob { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); }"
+    },
+    {
+      "name": "Sketch List",
+      "kind": "nav",
+      "refersTo": "list-item-selected",
+      "description": "左のパネルのスケッチの一覧です。選んでいる行はアクセント色の文字にします。",
+      "html": "<ul class=\"ds-list\"><li><button class=\"ds-list-item\">flow_field</button></li><li><button class=\"ds-list-item ds-list-on\">hatching_waves</button></li><li><button class=\"ds-list-item\">truchet_tiles</button></li></ul>",
+      "css": ".ds-list { width: 220px; margin: 0; padding: 0; list-style: none; background: var(--surface); } .ds-list-item { display: block; width: 100%; padding: 4px 10px; border: none; background: transparent; font-family: var(--font-mono); font-size: 12px; text-align: left; color: var(--tp); } .ds-list-item:hover { background: var(--surface2); } .ds-list-item:focus-visible { outline: 1px solid var(--ts); outline-offset: -1px; } .ds-list-on, .ds-list-on:hover { color: var(--accent); background: var(--surface2); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "方眼の作業台（The Graph-Paper Workbench）",
+    "overview": "Plototyper の画面は、方眼の台の上に用紙を 1 枚置き、その周りに道具を並べた作業台です。中央の方眼（40px のグリッド）がスケッチを置く台です。左のパネル、上のツールバー、右のプレビュー、下のリボンが、台の縁に並べた道具にあたります。作っては試し、プロッタに送ることを繰り返す場所なので、道具は手の届くところに密に並べます。主役はあくまで台の上の作品で、道具が目立ちすぎないようにします。\n\n雰囲気は、静かで控えめで、正確で技術的です。紙と製図の手ざわりもあります。色はほとんど使わず、少し温かみのあるグレーの濃淡と 1px の線で面を分けます。数値、ファイル名、スケッチの名前は等幅の IBM Plex Mono で書き、寸法を読む道具であることを示します。文字は小さく（11〜12px が中心）、1 画面に多くの設定を収める密度の高い作りです。\n\n見た目は、同じ作者のプロッタ用のアプリ GcodeTracer のデザイン言語にそろえています。トークンの値は GcodeTracer と同じです。ただし、アクセント色だけは、Plototyper で赤に近いピンクに変える予定です（「Colors」をご覧ください）。",
+    "keyCharacteristics": [
+      "方眼の台、白い用紙、温かみのあるグレーの道具、という 3 つの層で画面を作ります。",
+      "面の境目は、影ではなく 1px の線（`border`）で示します。",
+      "アクセント色は 1 色だけで、「選んでいる」「オン」「動いている」「主な操作」を示すときにだけ使います。",
+      "数値と名前は等幅の書体で書き、ラベルは小さな大文字の英語で書きます。",
+      "明るいテーマと暗いテーマを、OS の設定（`prefers-color-scheme`）に合わせて切り替えます。"
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "アクセント色は、状態か主な操作を示すときにだけ使います。飾りや見出しの色には使いません。1 つの画面で、アクセント色の部分は小さな点と数個の部品だけに収めます。",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Stays White Rule",
+        "body": "用紙（`paper`）は、テーマにかかわらず白です。暗いテーマで変わるのは、台と道具の色だけです。",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "コンポーネントの CSS に、生の色の値を書きません。色はすべて `tokens.css` のトークンから取ります。",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-for-Values Rule",
+        "body": "数値、ファイル名、スケッチの名前、プロファイルの名前は、必ず `--font-mono` で書きます。読み手が「これは値だ」と一目でわかるようにするためです。",
+        "section": "typography"
+      },
+      {
+        "name": "The English Label, Japanese Explanation Rule",
+        "body": "セクションの名前と短いラベルは英語にし、説明の文は日本語（ですます調）にします。英語のラベルは大文字にして字間を空け、日本語の説明は小さな鉛筆の色で書きます。",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Bench Rule",
+        "body": "ツールバーのボタンの位置は動かしません。使えないときは `v-if` で消さず、`disabled` で薄くします（GcodeTracer の「ボタン配置の不動原則」）。手が覚えた位置が、使うたびに変わらないようにするためです。",
+        "section": "layout"
+      },
+      {
+        "name": "The Float-Only Shadow Rule",
+        "body": "影は、ほかの面の上に重なって浮いているものだけに付けます。用紙にも付けません。用紙は、台の色との差と、必要なら 1px の線で示します。いまのコードでは、SVG のプレビューの用紙（`SvgPreviewPanel.vue`）にまだ影が付いています。この規則に合わせて外す予定です。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 色、書体、余白、角丸は、`src/styles/tokens.css` のトークンから取ってください。Plototyper だけのトークンは、ファイルの後半に足します。",
+      "**Do** 数値、ファイル名、スケッチの名前は、`--font-mono` で書いてください。",
+      "**Do** 面の境目は 1px の `border` の線で示し、奥行きは `bg`、`surface`、`surface2` の段で示してください。",
+      "**Do** アイコンは Lucide（`@lucide/vue`）だけを使い、`stroke-width` は 1.75 にしてください。",
+      "**Do** ボタン、選択肢、スイッチ、ツールチップは、`src/components/ui/` の部品と `src/styles/form.module.css` を使い回してください。",
+      "**Do** ツールバーのボタンは、使えないときも `disabled` にして同じ位置に残してください。",
+      "**Do** 確認が必要な操作は、ボタンを 2 回押す形などで、画面の中で確かめてください。"
+    ],
+    "donts": [
+      "**Don't** コンポーネントの CSS に、生の色の値を書かないでください。",
+      "**Don't** アクセント色を、飾りや見出しや広い面の塗りに使わないでください。状態と主な操作だけに使います。",
+      "**Don't** 浮いて重なるもの（ドロワー、ドロップダウン）以外に影を付けないでください。用紙にも付けません。",
+      "**Don't** 用紙（`paper`）の色を、暗いテーマで暗くしないでください。",
+      "**Don't** ツールバーのボタンを、`v-if` で出したり消したりしないでください。",
+      "**Don't** ブラウザのダイアログ（`alert`、`confirm`、`prompt`）を使わないでください。",
+      "**Don't** トークンの値を、GcodeTracer と相談せずに変えないでください。例外は、Plototyper だけで変えると決まっているアクセント色です。"
+    ]
+  }
+}
