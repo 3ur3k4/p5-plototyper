@@ -10,7 +10,7 @@ export const PAPER_SIZES = Object.freeze({
 
 export type PaperName = keyof typeof PAPER_SIZES;
 
-/** 用紙サイズの「カスタム」（width / height を手で決めている状態） */
+/** 用紙サイズの「カスタム」（用紙の mm、またはキャンバスの px を手で決めている状態） */
 export const CUSTOM_PAPER = '';
 export type PaperChoice = PaperName | typeof CUSTOM_PAPER;
 
@@ -26,6 +26,8 @@ export interface PageSettings {
   layoutOrientation: Orientation;
   width: number;
   height: number;
+  /** カスタムの用紙の大きさ [短辺, 長辺]（mm）。用紙サイズを選んでいるときは使わない */
+  customMm: readonly [number, number];
 }
 
 export interface CanvasSize {
@@ -42,14 +44,24 @@ export const mmToPx = (mm: number, dpi: number): number => Math.round((mm / 25.4
 /** 画面の選択肢の表示: 「A4 (210x297mm)」 */
 export const paperLabel = (name: PaperName): string => `${name} (${PAPER_SIZES[name][0]}x${PAPER_SIZES[name][1]}mm)`;
 
+/** 短辺と長辺の順に並べる */
+const sorted = (a: number, b: number): [number, number] => (a <= b ? [a, b] : [b, a]);
+
+/** 用紙の [短辺, 長辺]（mm）。カスタムなら customMm、不明な用紙なら null */
+function paperSides(paper: string, customMm?: readonly [number, number]): readonly [number, number] | null {
+  if (isPaperName(paper)) return PAPER_SIZES[paper];
+  return paper === CUSTOM_PAPER && customMm ? customMm : null;
+}
+
 /**
  * キャンバスの width / height（px）。p5.js の width / height になる。
  * 向きは「レイアウトの向き」で決まり、用紙の向きは関係しない。
- * カスタムや不明な用紙、DPI が正でないときは null。
+ * カスタムは customMm から計算する（渡さなければ null）。不明な用紙、DPI が正でないときも null。
  */
-export function canvasSize({ paper, dpi, layoutOrientation }: { paper: string; dpi: number; layoutOrientation: string }): CanvasSize | null {
-  if (!isPaperName(paper) || !(dpi > 0)) return null;
-  const [short, long] = PAPER_SIZES[paper];
+export function canvasSize({ paper, dpi, layoutOrientation, customMm }: { paper: string; dpi: number; layoutOrientation: string; customMm?: readonly [number, number] }): CanvasSize | null {
+  const sides = paperSides(paper, customMm);
+  if (!sides || !(dpi > 0)) return null;
+  const [short, long] = sides;
   const portrait = layoutOrientation !== 'landscape';
   return { width: mmToPx(portrait ? short : long, dpi), height: mmToPx(portrait ? long : short, dpi) };
 }
@@ -66,6 +78,37 @@ export function fitScale({ width, height, viewWidth, viewHeight, rotate }: Canva
   return Math.min(viewWidth / w, viewHeight / h);
 }
 
+/**
+ * 用紙の大きさ（mm）。向きは「用紙の向き」に合わせる（横なら長辺が幅）。
+ * 用紙の欄の表示と、SVG の後処理で作品を置く先に使う。
+ */
+export function paperMm({ paper, paperOrientation, customMm }: Pick<PageSettings, 'paper' | 'paperOrientation' | 'customMm'>): { width: number; height: number } {
+  const [short, long] = paperSides(paper, customMm) ?? customMm;
+  return paperOrientation === 'landscape' ? { width: long, height: short } : { width: short, height: long };
+}
+
+/**
+ * 用紙の幅・高さ（mm、用紙の向きのまま）を手で決めたときの値。カスタムにして、用紙の向きを縦横に合わせる。
+ * 渡さなかった辺は、いまの用紙の大きさのまま。
+ */
+export function customPaperFromMm(page: PageSettings, size: Partial<CanvasSize>): Pick<PageSettings, 'paper' | 'customMm' | 'paperOrientation'> {
+  const now = paperMm(page);
+  const [w, h] = [size.width ?? now.width, size.height ?? now.height];
+  const paperOrientation: Orientation = w === h ? page.paperOrientation : w > h ? 'landscape' : 'portrait';
+  return { paper: CUSTOM_PAPER, customMm: sorted(w, h), paperOrientation };
+}
+
+/**
+ * キャンバスの px を手で決めたときの値（前身と同じく「カスタム」に戻す）。
+ * 用紙は、その px を DPI で mm に直した大きさにし、レイアウトの向きを px の縦横に合わせる。
+ * こうしておくと、DPI を変えても用紙の mm が保たれ、px を計算し直しても同じ px に戻る。
+ */
+export function customPaperFromPx(page: PageSettings, size: Partial<CanvasSize>): Pick<PageSettings, 'paper' | 'customMm' | 'layoutOrientation' | 'width' | 'height'> {
+  const [w, h] = [size.width ?? page.width, size.height ?? page.height];
+  const layoutOrientation: Orientation = w === h ? page.layoutOrientation : w > h ? 'landscape' : 'portrait';
+  return { paper: CUSTOM_PAPER, customMm: sorted((w / page.dpi) * 25.4, (h / page.dpi) * 25.4), layoutOrientation, width: w, height: h };
+}
+
 /** 前身と同じ既定値（px は A4・200 dpi・縦の値） */
 export const DEFAULT_PAGE: Readonly<PageSettings> = Object.freeze({
   paper: 'A4',
@@ -74,6 +117,7 @@ export const DEFAULT_PAGE: Readonly<PageSettings> = Object.freeze({
   layoutOrientation: 'portrait',
   width: 1654,
   height: 2339,
+  customMm: PAPER_SIZES.A4,
 });
 
 /**
@@ -83,6 +127,8 @@ export const DEFAULT_PAGE: Readonly<PageSettings> = Object.freeze({
 export function normalizePage(saved: unknown = {}): PageSettings {
   const s = (saved ?? {}) as Partial<Record<keyof PageSettings, unknown>>;
   const positiveInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
+  const positive = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const mm = s.customMm;
   const page: PageSettings = {
     paper: s.paper === CUSTOM_PAPER || isPaperName(s.paper) ? s.paper : DEFAULT_PAGE.paper,
     dpi: typeof s.dpi === 'number' && Number.isFinite(s.dpi) && s.dpi > 0 ? s.dpi : DEFAULT_PAGE.dpi,
@@ -90,6 +136,13 @@ export function normalizePage(saved: unknown = {}): PageSettings {
     layoutOrientation: isOrientation(s.layoutOrientation) ? s.layoutOrientation : DEFAULT_PAGE.layoutOrientation,
     width: positiveInt(s.width) ? s.width : DEFAULT_PAGE.width,
     height: positiveInt(s.height) ? s.height : DEFAULT_PAGE.height,
+    customMm: DEFAULT_PAGE.customMm,
   };
+  if (Array.isArray(mm) && mm.length === 2 && mm.every(positive)) page.customMm = sorted(mm[0], mm[1]);
+  // 用紙の mm を持たない古い保存値のカスタムは、px を DPI で直した大きさを用紙とする（px はそのまま）
+  else if (page.paper === CUSTOM_PAPER) {
+    const { customMm, layoutOrientation } = customPaperFromPx(page, {});
+    Object.assign(page, { customMm, layoutOrientation });
+  }
   return { ...page, ...(canvasSize(page) ?? {}) };
 }

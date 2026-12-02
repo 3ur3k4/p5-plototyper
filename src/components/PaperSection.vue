@@ -1,6 +1,6 @@
 <!--
-  用紙・DPI・向き・キャンバスの px（前身の画面の機能）。
-  サイズ・DPI・レイアウトの向きを変えると px を計算し直す。px を手で変えると「カスタム」に戻る。
+  用紙・DPI・向き・キャンバスの px（前身の画面の機能）と、用紙の mm。
+  サイズ・用紙の mm・DPI・レイアウトの向きを変えると px を計算し直す。用紙の mm か px を手で変えると「カスタム」になる。
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
@@ -9,7 +9,7 @@ import form from '@/styles/form.module.css';
 import AppSelect from './ui/AppSelect.vue';
 import SegmentedControl from './ui/SegmentedControl.vue';
 import type { SegmentOption, SelectOption } from './ui/types';
-import { CUSTOM_PAPER, PAPER_SIZES, paperLabel, type Orientation, type PaperChoice, type PaperName } from '@shared/paper';
+import { CUSTOM_PAPER, PAPER_SIZES, paperLabel, paperMm, type Orientation, type PaperChoice, type PaperName } from '@shared/paper';
 import { usePageStore } from '@/stores/page';
 import { useSketchStore } from '@/stores/sketch';
 
@@ -33,11 +33,16 @@ const pending = computed(() => {
 });
 
 const positiveInt = (text: string): number | null => (/^\d+$/.test(text.trim()) && Number(text) > 0 ? Number(text) : null);
+const positiveNumber = (text: string): number | null => (/^\d*\.?\d+$/.test(text.trim()) && Number(text) > 0 ? Number(text) : null);
 
-/** 正の整数なら apply に渡し、そうでなければ欄を今の値に戻す */
-function onNumber(event: Event, apply: (value: number) => unknown, current: number): void {
+/** 用紙の mm の表示（小数 2 桁まで） */
+const showMm = (v: number): string => String(Number(v.toFixed(2)));
+const mm = computed(() => paperMm(pageStore.page));
+
+/** 読める値なら apply に渡し、そうでなければ欄を今の値に戻す */
+function onNumber(event: Event, apply: (value: number) => unknown, current: number | string, parse = positiveInt): void {
   const input = event.target as HTMLInputElement;
-  const value = positiveInt(input.value);
+  const value = parse(input.value);
   if (value === null) input.value = String(current);
   else apply(value);
 }
@@ -49,6 +54,16 @@ function onNumber(event: Event, apply: (value: number) => unknown, current: numb
     <div :class="form.field">
       <span :class="form.fieldLabel">サイズ</span>
       <AppSelect :model-value="pageStore.page.paper" :options="paperOptions" aria-label="用紙サイズ" @update:model-value="pageStore.setPaper" />
+    </div>
+    <div :class="form.row">
+      <label :class="form.field">
+        <span :class="form.fieldLabel">用紙の幅 (mm)</span>
+        <input :class="form.input" :value="showMm(mm.width)" inputmode="decimal" @change="onNumber($event, (width: number) => pageStore.setPaperMm({ width }), showMm(mm.width), positiveNumber)" />
+      </label>
+      <label :class="form.field">
+        <span :class="form.fieldLabel">用紙の高さ (mm)</span>
+        <input :class="form.input" :value="showMm(mm.height)" inputmode="decimal" @change="onNumber($event, (height: number) => pageStore.setPaperMm({ height }), showMm(mm.height), positiveNumber)" />
+      </label>
     </div>
     <div :class="form.row">
       <label :class="form.field">

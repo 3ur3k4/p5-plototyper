@@ -3,7 +3,7 @@
 import { defineStore } from 'pinia';
 import { reactive } from 'vue';
 import { getConfig, setConfig } from '@shared/handle-store';
-import { CUSTOM_PAPER, DEFAULT_PAGE, canvasSize, normalizePage, type Orientation, type PageSettings, type PaperChoice } from '@shared/paper';
+import { DEFAULT_PAGE, canvasSize, customPaperFromMm, customPaperFromPx, normalizePage, type CanvasSize, type Orientation, type PageSettings, type PaperChoice } from '@shared/paper';
 
 const CONFIG_KEY = 'page';
 
@@ -26,8 +26,10 @@ export const usePageStore = defineStore('page', () => {
     setLayoutOrientation: (layoutOrientation: Orientation) => update({ layoutOrientation }),
     /** 用紙の向きは表示の回転だけに使う */
     setPaperOrientation: (paperOrientation: Orientation) => update({ paperOrientation }, { recompute: false }),
-    /** 手で px を変えたら「カスタム」に戻す（前身と同じ） */
-    setSize: (size: Partial<Pick<PageSettings, 'width' | 'height'>>) => update({ ...size, paper: CUSTOM_PAPER }, { recompute: false }),
+    /** 手で px を変えたら「カスタム」に戻す（前身と同じ）。用紙の mm は px と DPI から決める */
+    setSize: (size: Partial<CanvasSize>) => update(customPaperFromPx(page, size)),
+    /** 用紙の幅・高さ（mm、用紙の向きのまま）を手で決める。カスタムにして、px を計算し直す */
+    setPaperMm: (size: Partial<CanvasSize>) => update(customPaperFromMm(page, size)),
     async restore(): Promise<PageSettings> {
       Object.assign(page, normalizePage(await getConfig(CONFIG_KEY)));
       return { ...page };
