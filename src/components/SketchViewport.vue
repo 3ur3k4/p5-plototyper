@@ -77,10 +77,6 @@ const onSlider = (event: Event) => view.zoom(Number((event.target as HTMLInputEl
   flex: 1;
   min-width: 0;
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
   overflow: hidden;
 }
 .frame {
