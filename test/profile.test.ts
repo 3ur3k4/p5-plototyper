@@ -50,7 +50,7 @@ test('parseFieldInputs: 数値でない欄、正でない欄を指摘する', ()
 });
 
 test('parseCliSettingsJson: 読めない JSON や別の形式は理由つきで拒む', () => {
-  assert.throws(() => parseCliSettingsJson('{'), /JSON として読めません/);
+  assert.throws(() => parseCliSettingsJson('{'), /JSON として解釈できません/);
   assert.throws(() => parseCliSettingsJson('{"version":"V4"}'), /version "V5"/);
   const circular = structuredClone(fixture);
   circular.machine.supported_functionality.circular_interpolation = true;
@@ -66,7 +66,7 @@ test('findOptionErrors: snippet_parser が読めない Tool On / Off を、欄�
   const on = converter.findOptionErrors({ ...options, tool_on: 'G0 Z10 (x' });
   assert.equal(on.length, 1);
   assert.equal(on[0].field, 'tool_on');
-  assert.equal(on[0].message, '1 行目の 10 文字目が読めません（期待していたもの: closing parenthesis）');
+  assert.equal(on[0].message, '1 行目の 10 文字目を解釈できません（想定していた値: closing parenthesis）');
   assert.equal(converter.findOptionErrors({ ...options, tool_off: '%' })[0].field, 'tool_off');
   assert.equal(converter.findOptionErrors({ ...options, feedrate: Number.NaN })[0].field, null);
 });

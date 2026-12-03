@@ -118,13 +118,13 @@ export function postprocessSvg(input: string, options: PostprocessOptions): Post
   const root = nodes.find((n): n is XmlElement => n.type === 'element' && n.name === 'svg');
   if (!root) throw new Error('svg: no <svg> element');
   const frame = readFrame(root);
-  if (!frame) warnings.push('SVG に viewBox も width / height も無いので、枠で切ることと用紙に置くことをしませんでした');
+  if (!frame) warnings.push('SVG に viewBox も width / height も無いため、キャンバス外の線の除去と用紙への配置を行いませんでした');
 
   let placement: Placement | null = null;
   if (options.place && frame) {
     const rotate = options.paper.width > options.paper.height ? frame.height > frame.width : frame.width > frame.height;
     placement = placeOnPaper(frame, options.paper, options.marginMm, rotate);
-    if (!placement) warnings.push(`余白（${options.marginMm} mm）が用紙に対して大きすぎるので、用紙に置きませんでした`);
+    if (!placement) warnings.push(`余白（${options.marginMm} mm）が用紙に対して大きすぎるため、用紙に配置しませんでした`);
   }
   const clipFrame = options.clip ? frame : null;
   const after = placement?.matrix ?? IDENTITY;
@@ -159,11 +159,11 @@ export function postprocessSvg(input: string, options: PostprocessOptions): Post
     try {
       sps = SHAPES[el.name]!(el);
     } catch (e) {
-      warnOnce(`bad:${el.name}`, `<${el.name}> を読めなかったので、切らずに残しました（${(e as Error).message}）`);
+      warnOnce(`bad:${el.name}`, `<${el.name}> を解釈できなかったため、除去せずに残しました（${(e as Error).message}）`);
       return asIs(el, m);
     }
     if (!isFiniteSubpaths(sps)) {
-      warnOnce(`unit:${el.name}`, `<${el.name}> に単位や % の付いた値があるので、切らずに残しました`);
+      warnOnce(`unit:${el.name}`, `<${el.name}> に単位や % の付いた値があるため、除去せずに残しました`);
       return asIs(el, m);
     }
     sps = sps.map((sp) => transformSubpath(m, sp));
@@ -191,7 +191,7 @@ export function postprocessSvg(input: string, options: PostprocessOptions): Post
       const t = attr(n, 'transform');
       let own: Matrix | null = t === undefined ? IDENTITY : parseTransform(t);
       if (!own) {
-        warnOnce(`transform:${t}`, `transform="${t}" を読めなかったので、無視しました`);
+        warnOnce(`transform:${t}`, `transform="${t}" を解釈できなかったため、無視しました`);
         own = IDENTITY;
       }
       const local = multiply(m, own);
@@ -207,7 +207,7 @@ export function postprocessSvg(input: string, options: PostprocessOptions): Post
         const s = shape(n, local);
         if (s) out.push(s);
       } else {
-        warnOnce(`tag:${n.name}`, `<${n.name}> は切ったり置き直したりできないので、そのまま残しました`);
+        warnOnce(`tag:${n.name}`, `<${n.name}> は線の除去や配置の変更に対応していないため、そのまま残しました`);
         out.push(asIs(n, local));
       }
     }

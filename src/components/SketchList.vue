@@ -27,7 +27,7 @@ const sketch = useSketchStore();
       </li>
     </ul>
     <p v-else :class="form.note">
-      {{ folder.permission === 'prompt' ? 'ツールバーの鍵のボタンで、フォルダの読み取りを許可してください。' : 'ツールバーのフォルダのボタンで、スケッチが入っているフォルダを選んでください。' }}
+      {{ folder.permission === 'prompt' ? 'ツールバーの鍵のアイコンのボタンを押して、フォルダの読み取りを許可してください。' : 'ツールバーのフォルダのアイコンのボタンを押して、スケッチが入っているフォルダを選んでください。' }}
     </p>
   </section>
 </template>

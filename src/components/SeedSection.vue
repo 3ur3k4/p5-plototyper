@@ -31,7 +31,7 @@ async function onReseed(): Promise<void> {
     <h2 :class="form.sectionTitle">Seed</h2>
     <div :class="$style.row">
       <input :class="form.input" :value="seedStore.seed" inputmode="numeric" aria-label="乱数のシード" spellcheck="false" @change="onChange" />
-      <IconButton :icon="Dices" label="別のシードにする" small @click="onReseed" />
+      <IconButton :icon="Dices" label="シードをランダムに変更" small @click="onReseed" />
     </div>
   </section>
 </template>

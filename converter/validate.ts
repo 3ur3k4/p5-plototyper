@@ -17,8 +17,8 @@ export function describeSnippetError(message: string): string {
   const at = message.match(/line:\s*(\d+),\s*column:\s*(\d+)/);
   if (!/^ParseError/.test(message) || !at) return message;
   const expected = [...(message.match(/expected:\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/"([^"]*)"/g)].map((m) => m[1]);
-  const hint = expected.length ? `（期待していたもの: ${expected.join(', ')}）` : '';
-  return `${at[1]} 行目の ${at[2]} 文字目が読めません${hint}`;
+  const hint = expected.length ? `（想定していた値: ${expected.join(', ')}）` : '';
+  return `${at[1]} 行目の ${at[2]} 文字目を解釈できません${hint}`;
 }
 
 /** options で小さな SVG を変換してみる。問題が無ければ空の配列 */

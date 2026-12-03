@@ -114,7 +114,7 @@ export function parseCliSettingsJson(text: string): CliSettings {
   try {
     settings = JSON.parse(text);
   } catch (e) {
-    throw new Error(`JSON として読めません: ${(e as Error).message}`);
+    throw new Error(`JSON として解釈できません: ${(e as Error).message}`);
   }
   if ((settings as { version?: unknown } | null)?.version !== CLI_SETTINGS_VERSION) {
     throw new Error(`svg2gcode の設定ファイル（version "${CLI_SETTINGS_VERSION}"）ではありません`);

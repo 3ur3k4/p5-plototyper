@@ -31,19 +31,19 @@ const BUSY_LABELS: Record<SketchTask, string> = {
     <span :class="$style.appName">Plototyper</span>
     <div :class="$style.separator" />
 
-    <IconButton :icon="FolderOpen" label="スケッチのフォルダを選ぶ" @click="folder.pick()" />
+    <IconButton :icon="FolderOpen" label="スケッチのフォルダを選択" @click="folder.pick()" />
     <IconButton
       :icon="KeyRound"
       :variant="folder.permission === 'prompt' ? 'warning' : 'default'"
-      label="フォルダの読み取りを許可する"
+      label="フォルダの読み取りを許可"
       :disabled="folder.permission !== 'prompt'"
       @click="folder.grant()"
     />
-    <IconButton :icon="RotateCw" label="スケッチを読み込み直す" :disabled="!sketch.name" @click="sketch.reload()" />
+    <IconButton :icon="RotateCw" label="スケッチを再読み込み" :disabled="!sketch.name" @click="sketch.reload()" />
 
     <div :class="$style.separator" />
 
-    <IconButton :icon="ScanLine" variant="accent" label="SVG を取り出す" sub="p5.plotSvg で 1 フレーム記録" :disabled="!canExport" @click="$emit('capture')" />
+    <IconButton :icon="ScanLine" variant="accent" label="SVG を取り出す" sub="p5.plotSvg で 1 フレームを記録" :disabled="!canExport" @click="$emit('capture')" />
     <IconButton :icon="FileDown" label="SVG を保存" :sub="sketch.outputName('svg')" :disabled="!canExport" @click="sketch.saveSvg()" />
     <IconButton :icon="FileCode2" label="G-code を保存" :sub="profiles.selected.name" :disabled="!canExport" @click="sketch.saveGcode()" />
     <IconButton :icon="ImageDown" label="PNG を保存" :sub="sketch.outputName('png')" :disabled="!canExport" @click="sketch.savePng()" />

@@ -91,7 +91,7 @@ function onNumber(event: Event, apply: (value: number) => unknown, current: numb
     </div>
     <button type="button" :class="form.primary" :disabled="!pending" @click="sketch.reload()">
       <RotateCw :size="13" :stroke-width="1.75" />
-      {{ pending ? '読み込み直して反映する' : 'スケッチに反映済み' }}
+      {{ pending ? '再読み込みして反映' : 'スケッチに反映済み' }}
     </button>
   </section>
 </template>

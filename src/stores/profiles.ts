@@ -71,7 +71,7 @@ export const useProfilesStore = defineStore('profiles', () => {
     errors.push(...(await snippetErrors(fields)));
     draft.errors = Object.fromEntries(errors.map((e) => [e.field ?? '', e.message]));
     if (!errors.length) return cliSettingsFromFields(fields);
-    status.value = '読めない値があります。赤く表示した欄を直してください';
+    status.value = '読み取れない値があります。赤く表示された欄を修正してください';
     return null;
   }
 

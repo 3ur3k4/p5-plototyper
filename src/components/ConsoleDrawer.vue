@@ -33,7 +33,7 @@ onBeforeUnmount(() => observer?.disconnect());
       <span :class="$style.title">Console</span>
       <span :class="$style.count">{{ log.lines.length }}</span>
       <span :class="$style.spacer" />
-      <span v-if="open" :class="$style.clear" role="button" aria-label="記録を消す" @click.stop="log.clear()">
+      <span v-if="open" :class="$style.clear" role="button" aria-label="ログを消去" @click.stop="log.clear()">
         <Trash2 :size="13" :stroke-width="1.75" />
       </span>
       <ChevronDown :class="$style.chevron" :size="14" :stroke-width="1.75" />

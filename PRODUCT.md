@@ -36,7 +36,7 @@ p5.js のスケッチを、ペンプロッタで描ける G-code に変換する
 ## Capabilities and Constraints
 
 - 動作には Chromium 系のブラウザ（Chrome、Edge）が必要です。File System Access API を使うため、Safari と Firefox では動きません。
-- できること：スケッチの一覧と実行、シードの指定、用紙のサイズと DPI からのキャンバスの大きさの決定、SVG の取り出し、SVG の後処理（枠で線を切る、点を 1 回のペンの上げ下げにする、用紙に置く）、SVG・G-code・PNG の保存、プロッタのプロファイルの保存と切り替え、svg2gcode の CLI と同じ形式の JSON の書き出しと読み込みです。
+- できること：スケッチの一覧と実行、シードの指定、用紙のサイズと DPI からのキャンバスの大きさの決定、SVG の取り出し、SVG の後処理（キャンバス外の線を除去、point() を打点で描画、用紙に配置）、SVG・G-code・PNG の保存、プロッタのプロファイルの保存と切り替え、svg2gcode の CLI と同じ形式の JSON の書き出しと読み込みです。
 - G-code の変換結果は、svg2gcode の CLI の出力と一致することを確かめています。
 - 出力が変わる設定（origin、tolerance、dpi、feedrate、Tool On / Off）は、ユーザーが決めるものです。製品の側で勝手に変えたり、特定の機械に合わせた値に固定したりしません。
 - GitHub Pages のサブパスで公開する予定のため、パスはすべて相対で扱います。公開と Service Worker の事前キャッシュは、まだ始めていません。

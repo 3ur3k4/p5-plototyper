@@ -30,14 +30,14 @@ const readModeOptions: SelectOption<ReadMode>[] = [
     <section :class="$style.column">
       <h3 :class="$style.columnTitle">Developer</h3>
       <div :class="form.field">
-        <span :class="form.fieldLabel">Service Worker の読み方</span>
-        <AppSelect :model-value="dev.readMode" :options="readModeOptions" aria-label="Service Worker の読み方" @update:model-value="dev.setReadMode" />
+        <span :class="form.fieldLabel">Service Worker の読み込み方式</span>
+        <AppSelect :model-value="dev.readMode" :options="readModeOptions" aria-label="Service Worker の読み込み方式" @update:model-value="dev.setReadMode" />
       </div>
       <div :class="form.toggleRow">
-        <span :class="form.fieldLabel">instance mode の shim を使う</span>
-        <ToggleSwitch v-model="dev.instanceShim" label="instance mode の shim を使う" />
+        <span :class="form.fieldLabel">instance mode 用の shim を使用</span>
+        <ToggleSwitch v-model="dev.instanceShim" label="instance mode 用の shim を使用" />
       </div>
-      <p :class="form.note">記録は、画面の下の Console に出ます。</p>
+      <p :class="form.note">ログは、画面下部の Console に表示されます。</p>
     </section>
   </div>
 </template>

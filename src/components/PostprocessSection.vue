@@ -19,9 +19,9 @@ const profiles = useProfilesStore();
 const sketch = useSketchStore();
 
 const steps: { key: 'clip' | 'points' | 'place'; label: string }[] = [
-  { key: 'clip', label: '作品の枠で線を切る' },
-  { key: 'points', label: '点を 1 回のペンの上げ下げにする' },
-  { key: 'place', label: '用紙に置く' },
+  { key: 'clip', label: 'キャンバス外の線を除去' },
+  { key: 'points', label: 'point() を打点で描画' },
+  { key: 'place', label: '用紙に配置' },
 ];
 
 const set = (patch: Partial<PostprocessSettings>) => post.update(patch);
@@ -57,12 +57,12 @@ function onMargin(event: Event): void {
     </label>
     <p :class="form.note">
       <template v-if="post.settings.place">
-        用紙（<span :class="$style.mono">{{ paperText }}</span>）の余白の内側に、縦横比を保って中央に置きます。用紙とキャンバスの向きが違うときは、90 度回して置きます。
+        用紙（<span :class="$style.mono">{{ paperText }}</span>）の余白の内側に、縦横比を保って中央に配置します。用紙とキャンバスの向きが違うときは、90 度回転して配置します。
       </template>
-      <template v-else>用紙には置かず、キャンバスの px のまま書き出します。</template>
+      <template v-else>用紙には配置せず、キャンバスの px のまま書き出します。</template>
     </p>
     <p v-if="originWarning" :class="form.error">
-      プロファイル「{{ profiles.selected.name }}」は origin に 0 以外の値を指定しているので、G-code 全体が用紙の位置からずれます。svg2gcode 0.3.4 は origin を 96 dpi で読むので、ずれる量は origin の mm そのままではなく、origin × 96 ÷ dpi mm になります。用紙の左下を原点にするには、origin X / Y を 0 にするか空にしてください。
+      プロファイル「{{ profiles.selected.name }}」は origin に 0 以外の値を指定しているので、G-code 全体が用紙の位置からずれます。svg2gcode 0.3.4 は origin を 96 dpi の値として解釈するため、ずれる量は origin の mm そのままではなく、origin × 96 ÷ dpi mm になります。用紙の左下を原点にするには、origin X / Y を 0 にするか空にしてください。
     </p>
     <p v-for="w in warnings" :key="w" :class="form.error">{{ w }}</p>
   </section>

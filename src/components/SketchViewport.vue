@@ -53,7 +53,7 @@ const onSlider = (event: Event) => view.zoom(Number((event.target as HTMLInputEl
     </div>
 
     <div :class="$style.controls">
-      <IconButton :icon="Scan" label="枠に合わせる (FIT)" small :disabled="!sketch.canvas" @click="view.fit()" />
+      <IconButton :icon="Scan" label="画面に合わせる (FIT)" small :disabled="!sketch.canvas" @click="view.fit()" />
       <IconButton :icon="Minus" label="縮小" small :disabled="!sketch.canvas" @click="view.zoom(view.scale / ZOOM_STEP)" />
       <input
         :class="$style.slider"

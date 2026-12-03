@@ -25,7 +25,7 @@ const stats = computed(() =>
     </header>
     <div :class="$style.body">
       <img v-if="sketch.svgUrl" :class="$style.image" :src="sketch.svgUrl" alt="取り出した SVG" />
-      <p v-else :class="$style.empty">ツールバーの「SVG を取り出す」を押すと、ここに表示します。</p>
+      <p v-else :class="$style.empty">ツールバーの「SVG を取り出す」を押すと、ここに表示されます。</p>
     </div>
   </section>
 </template>

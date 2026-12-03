@@ -21,7 +21,7 @@ const folderText = computed(() => {
       <span :class="[$style.dot, { [$style.active]: folder.permission === 'granted' }]" />
       <span :class="$style.text">{{ folderText }}</span>
     </span>
-    <span :class="$style.indicator" title="Service Worker がスケッチのファイルをどう読んだか">
+    <span :class="$style.indicator" title="Service Worker がスケッチのファイルを読み込んだ方式">
       <span :class="[$style.dot, { [$style.active]: sketch.ready }]" />
       <span :class="$style.text">{{ sketch.source ?? 'sketch not loaded' }}</span>
     </span>

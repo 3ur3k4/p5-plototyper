@@ -80,16 +80,16 @@ const valueOf = (event: Event): string => (event.target as HTMLInputElement | HT
         :value="profiles.draft.fields[f.key]"
         :readonly="profiles.readOnly"
         :disabled="unused(f.key)"
-        :placeholder="f.optional ? '空なら指定しない' : ''"
+        :placeholder="f.optional ? '空欄なら指定なし' : ''"
         :aria-invalid="!!profiles.draft.errors[f.key]"
         spellcheck="false"
         @input="profiles.edit(f.key, valueOf($event))"
       />
-      <span v-if="unused(f.key)" :class="form.note">「用紙に置く」が入っているあいだは使いません。G-code の大きさは用紙の mm で決まります。</span>
+      <span v-if="unused(f.key)" :class="form.note">「用紙に配置」がオンのあいだは使いません。G-code の大きさは用紙の寸法で決まります。</span>
       <span v-if="profiles.draft.errors[f.key]" :class="form.error">{{ profiles.draft.errors[f.key] }}</span>
     </label>
 
-    <p v-if="profiles.readOnly" :class="form.note">前身のアプリと同じ値です。変更や削除はできません。「複製」すると編集できます。</p>
+    <p v-if="profiles.readOnly" :class="form.note">p5js-sketch-browser と同じ値です。変更や削除はできません。「複製」すると編集できるようになります。</p>
 
     <div :class="form.buttons">
       <button type="button" :class="form.primary" :disabled="profiles.readOnly" @click="profiles.save()">
@@ -99,15 +99,15 @@ const valueOf = (event: Event): string => (event.target as HTMLInputElement | HT
         <Copy :size="13" :stroke-width="1.75" />複製
       </button>
       <button type="button" :class="form.danger" :disabled="profiles.readOnly" @click="onRemove">
-        <Trash2 :size="13" :stroke-width="1.75" />{{ armed ? 'もう一度' : '削除' }}
+        <Trash2 :size="13" :stroke-width="1.75" />{{ armed ? 'もう一度押して削除' : '削除' }}
       </button>
     </div>
     <div :class="form.buttons">
       <button type="button" :class="form.button" @click="profiles.exportJson()">
-        <Download :size="13" :stroke-width="1.75" />JSON に書き出す
+        <Download :size="13" :stroke-width="1.75" />JSON に書き出し
       </button>
       <button type="button" :class="form.button" @click="fileRef?.click()">
-        <Upload :size="13" :stroke-width="1.75" />JSON を読み込む
+        <Upload :size="13" :stroke-width="1.75" />JSON を読み込み
       </button>
       <input ref="fileRef" type="file" accept=".json,application/json" hidden @change="onImport" />
     </div>
