@@ -168,9 +168,9 @@ export class SketchFrame {
     style.textContent =
       'html,body{margin:0;overflow:hidden;background:transparent}' +
       'body{display:flex;align-items:center;justify-content:center;height:100vh}' +
-      // 用紙の境目が地の色に紛れないよう、細い枠と影を付ける（表示だけ。PNG には入らない）
+      // 用紙の境目が地の色に紛れないよう、1px の枠だけを付ける（影は付けない。表示だけで PNG には入らない）
       'canvas{transform-origin:center center;flex:none;background:#fff;' +
-      'box-shadow:0 0 0 1px rgba(0,0,0,.14),0 4px 16px rgba(0,0,0,.18)}';
+      'box-shadow:0 0 0 1px rgba(0,0,0,.14)}';
     doc.head.append(style);
     this.onLayout();
   }

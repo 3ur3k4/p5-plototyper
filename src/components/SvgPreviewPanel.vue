@@ -92,7 +92,7 @@ const stats = computed(() =>
   max-width: 100%;
   max-height: 100%;
   background-color: var(--paper);
-  box-shadow: var(--shadow-float);
+  outline: 1px solid var(--border);
 }
 .empty {
   margin: 0;
