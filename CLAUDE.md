@@ -2,7 +2,7 @@
 
 このファイルは、このリポジトリで作業する AI のコーディングエージェント（Claude Code）と開発者に向けて、作業するときに守る規則と判断の基準をまとめたものです。
 
-Plototyper は、p5.js のスケッチをペンプロッタ用の G-code に変換するブラウザアプリ（PWA）です。GitHub Pages のサブパス（`https://3ur3k4.github.io/p5-plototyper/`）で公開する予定です。全体の構成、ビルドの手順、これまでの検証でわかったことは README.md に、p5.plotSvg と svg2gcode の使い方のノウハウは `docs/` にあります。作業を始める前に読んでください。
+Plototyper は、p5.js のスケッチをペンプロッタ用の G-code に変換するブラウザアプリ（PWA）です。GitHub Pages のサブパス（`https://3ur3k4.github.io/p5-plototyper/`）で公開しています（`main` への push で GitHub Actions が配備します）。全体の構成、ビルドの手順、これまでの検証でわかったことは README.md に、p5.plotSvg と svg2gcode の使い方のノウハウは `docs/` にあります。作業を始める前に読んでください。
 
 ## よく使うコマンド
 
@@ -59,7 +59,7 @@ npm run build:wasm  # wasm/svg2gcode をビルドし、converter/wasm/ に出力
 
 次の作業は、まだ始めません。始めるときは、先にユーザーに確認してください。
 
-- GitHub Pages への配備と、Service Worker の事前キャッシュ
+- Service Worker の事前キャッシュ（オフライン対応）
 
 ## 文書の書き方
 
