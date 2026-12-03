@@ -14,10 +14,10 @@ const read = (p: string) => readFileSync(here(p), 'utf8');
 const converter = await loadConverter(readFileSync(here('../converter/wasm/svg2gcode_wasm_bg.wasm')));
 const fixture = JSON.parse(read('../fixtures/svg2gcode_settings.json'));
 
-/** 「p5js-sketch-browser と同じ」プロファイルの中身は、こうして作る */
+/** 「デフォルト」プロファイルの中身は、こうして作る */
 const builtin = parseCliSettingsJson(read('../fixtures/svg2gcode_settings.json'));
 
-test('「p5js-sketch-browser と同じ」は前身の設定ファイルと同じ内容になる（CLI の --export と同じ形）', () => {
+test('「デフォルト」は前身の設定ファイルと同じ内容になる（CLI の --export と同じ形）', () => {
   assert.deepEqual(builtin, fixture);
   assert.deepEqual(JSON.parse(cliSettingsJson(builtin)), fixture);
 });
@@ -33,7 +33,7 @@ test('欄の値 → CLI の設定 → 欄の値 で元に戻る', () => {
   assert.deepEqual(fieldsFromCliSettings(settings), blank);
 });
 
-test('「p5js-sketch-browser と同じ」で変換した G-code は、fixtures の CLI の出力と一致する', () => {
+test('「デフォルト」で変換した G-code は、fixtures の CLI の出力と一致する', () => {
   const options = optionsFromCliSettings(builtin);
   for (const name of ['flow', 'tree', 'cord']) {
     const wasm = converter.convert(read(`../fixtures/svg/${name}.svg`), options);

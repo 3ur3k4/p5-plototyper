@@ -8,7 +8,7 @@ export const CLI_SETTINGS_VERSION = 'V5';
 
 /** 最初から入っているプロファイル。値は前身の svg2gcode_settings.json から作る */
 export const BUILTIN_PROFILE_ID = 'p5js-sketch-browser';
-export const BUILTIN_PROFILE_NAME = 'p5js-sketch-browser と同じ';
+export const BUILTIN_PROFILE_NAME = 'デフォルト';
 
 /** 画面の欄の値 */
 export interface ProfileFields {
