@@ -114,7 +114,7 @@
           "oklch(84% 0.126 13)",
           "oklch(95% 0.069 13)"
         ],
-        "dark": "#f86685"
+        "dark": "#fe3969"
       },
       "danger": {
         "role": "secondary",
